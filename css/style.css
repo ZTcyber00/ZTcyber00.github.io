@@ -1743,3 +1743,79 @@ a:hover {
     bottom: 14px;
   }
 }
+
+/* Inline Mail Composer Form */
+.mail-form {
+  display: none;
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-border);
+  background: rgba(8, 12, 19, 0.72);
+  gap: 10px;
+  flex-direction: column;
+  animation: pageEnter 0.25s var(--ease) both;
+}
+
+.mail-form.open {
+  display: flex;
+}
+
+.mail-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mail-input,
+.mail-textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  padding: 9px 12px;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.16s ease;
+}
+
+.mail-input:focus,
+.mail-textarea:focus {
+  border-color: var(--accent);
+}
+
+.mail-textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.mail-honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mail-status {
+  font-size: 13px;
+  font-family: var(--font-mono);
+  min-height: 18px;
+}
+
+.mail-status.ok {
+  color: var(--accent);
+}
+
+.mail-status.err {
+  color: #f87171;
+}
+
+@media (max-width: 780px) {
+  .mail-form-row {
+    grid-template-columns: 1fr;
+  }
+}

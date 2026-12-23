@@ -26,7 +26,17 @@
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeUrl(url) {
+    if (!url || typeof url !== "string") return "#";
+    const trimmed = url.trim();
+    if (trimmed.includes("..")) return "#";
+    if (/^(https:\/\/|mailto:|#)/i.test(trimmed)) return esc(trimmed);
+    if (/^(downloads|assets)\/[a-zA-Z0-9._/-]+$/.test(trimmed)) return esc(trimmed);
+    return "#";
   }
 
   function showToast(msg) {
@@ -199,10 +209,10 @@
 
   function projectCardHtml(p, ui) {
     const zipBtn = p.zipUrl
-      ? `<a href="${p.zipUrl}" download class="btn btn-secondary btn-sm">⬇ ${ui.projects.downloadZip}</a>`
+      ? `<a href="${safeUrl(p.zipUrl)}" download class="btn btn-secondary btn-sm">⬇ ${esc(ui.projects.downloadZip)}</a>`
       : "";
     const apkBtn = p.apkUrl
-      ? `<a href="${p.apkUrl}" download class="btn btn-secondary btn-sm">⬇ ${ui.projects.downloadApk}</a>`
+      ? `<a href="${safeUrl(p.apkUrl)}" download class="btn btn-secondary btn-sm">⬇ ${esc(ui.projects.downloadApk)}</a>`
       : "";
     return `
       <article class="card project-card">
@@ -217,10 +227,10 @@
           </div>
         </div>
         <div class="project-actions">
-          <a href="#project/${encodeURIComponent(p.id)}" class="btn btn-primary btn-sm">${ui.projects.viewDetails} →</a>
+          <a href="#project/${encodeURIComponent(p.id)}" class="btn btn-primary btn-sm">${esc(ui.projects.viewDetails)} →</a>
           ${zipBtn}
           ${apkBtn}
-          <a href="${p.repoUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm mono">${ui.projects.openGithub} ↗</a>
+          <a href="${safeUrl(p.repoUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm mono">${esc(ui.projects.openGithub)} ↗</a>
         </div>
       </article>
     `;
@@ -396,7 +406,7 @@
                 <span id="activeFileName">${esc(p.files[0].name)}</span>
                 <div class="btn-row">
                   <button type="button" class="btn btn-ghost btn-sm" id="copyFileBtn">${esc(ui.detail.copyBtn)}</button>
-                  <a id="downloadSingleFileBtn" href="${p.files[0].path}" download class="btn btn-secondary btn-sm">⬇ ${esc(ui.detail.downloadFile)}</a>
+                  <a id="downloadSingleFileBtn" href="${safeUrl(p.files[0].path)}" download class="btn btn-secondary btn-sm">⬇ ${esc(ui.detail.downloadFile)}</a>
                 </div>
               </div>
               <pre class="code-viewer-body" id="codeViewerBody">${esc(ui.detail.loadingFile)}</pre>
@@ -421,7 +431,7 @@
             ${p.screenshots
               .map((s) =>
                 s.src
-                  ? `<figure class="screenshot-card"><img src="${s.src}" alt="${esc(s.caption[currentLang])}" style="width:100%;display:block;" /><figcaption class="screenshot-caption">${esc(s.caption[currentLang])}</figcaption></figure>`
+                  ? `<figure class="screenshot-card"><img src="${safeUrl(s.src)}" alt="${esc(s.caption[currentLang])}" style="width:100%;display:block;" /><figcaption class="screenshot-caption">${esc(s.caption[currentLang])}</figcaption></figure>`
                   : `<figure class="screenshot-card"><div class="screenshot-placeholder">${esc(s.placeholderCode || "")}</div><figcaption class="screenshot-caption">${esc(s.caption[currentLang])}</figcaption></figure>`
               )
               .join("")}
@@ -446,9 +456,9 @@
         <div class="detail-top-bar">
           <a href="#projects" class="btn btn-ghost btn-sm">${esc(ui.detail.backProjects)}</a>
           <div class="btn-row">
-            ${p.zipUrl ? `<a href="${p.zipUrl}" download class="btn btn-primary btn-sm">⬇ ${esc(ui.detail.downloadZip)}</a>` : ""}
-            ${p.apkUrl ? `<a href="${p.apkUrl}" download class="btn btn-secondary btn-sm">⬇ ${esc(ui.detail.downloadApk)}</a>` : ""}
-            <a href="${p.repoUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm mono">${esc(ui.detail.openGithub)} ↗</a>
+            ${p.zipUrl ? `<a href="${safeUrl(p.zipUrl)}" download class="btn btn-primary btn-sm">⬇ ${esc(ui.detail.downloadZip)}</a>` : ""}
+            ${p.apkUrl ? `<a href="${safeUrl(p.apkUrl)}" download class="btn btn-secondary btn-sm">⬇ ${esc(ui.detail.downloadApk)}</a>` : ""}
+            <a href="${safeUrl(p.repoUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm mono">${esc(ui.detail.openGithub)} ↗</a>
           </div>
         </div>
 
@@ -535,7 +545,7 @@
 
       function loadFile(fileIdx) {
         const f = p.files[fileIdx];
-        if (!f) return;
+        if (!f || !/^downloads\/[a-zA-Z0-9._/-]+$/.test(f.path) || f.path.includes("..")) return;
         activeFileName.textContent = f.name;
         dlBtn.href = f.path;
         codeBody.textContent = ui.detail.loadingFile;
@@ -615,7 +625,7 @@
 
           <div class="contact-unified">
             <div class="contact-row">
-              <a href="mailto:${DATA.profile.email}" class="contact-row-left" style="color:inherit;flex:1;">
+              <div class="contact-row-left" style="flex:1;">
                 <span class="contact-icon">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
                 </span>
@@ -623,14 +633,29 @@
                   <div class="contact-row-title">${esc(ui.contact.emailLabel)}</div>
                   <div class="contact-row-val mono">${esc(DATA.profile.email)}</div>
                 </div>
-              </a>
+              </div>
               <div class="contact-row-actions">
                 <button type="button" class="btn btn-secondary btn-sm" id="copyEmailBtn">${esc(ui.contact.copyEmail)}</button>
-                <a href="mailto:${DATA.profile.email}" class="btn btn-primary btn-sm">${esc(ui.contact.sendEmail)} ↗</a>
+                <a href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(DATA.profile.email)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">${esc(ui.contact.openGmail)} ↗</a>
+                <button type="button" class="btn btn-primary btn-sm" id="toggleMailFormBtn">${esc(ui.contact.sendEmail)}</button>
               </div>
             </div>
 
-            <a href="${DATA.profile.githubUrl}" target="_blank" rel="noopener noreferrer" class="contact-row">
+            <form class="mail-form" id="directMailForm" novalidate>
+              <input type="text" name="_honey" class="mail-honeypot" tabindex="-1" autocomplete="off" />
+              <div class="mail-form-row">
+                <input type="text" name="name" class="mail-input" required maxlength="80" placeholder="${esc(ui.contact.formName)}" />
+                <input type="email" name="email" class="mail-input" required maxlength="120" placeholder="${esc(ui.contact.formEmail)}" />
+              </div>
+              <input type="text" name="subject" class="mail-input" required maxlength="140" placeholder="${esc(ui.contact.formSubject)}" />
+              <textarea name="message" class="mail-textarea" required maxlength="2000" placeholder="${esc(ui.contact.formMessage)}"></textarea>
+              <div class="btn-row" style="justify-content:space-between;align-items:center;">
+                <span class="mail-status" id="mailStatus"></span>
+                <button type="submit" class="btn btn-primary btn-sm" id="mailSubmitBtn">${esc(ui.contact.formSubmit)}</button>
+              </div>
+            </form>
+
+            <a href="${safeUrl(DATA.profile.githubUrl)}" target="_blank" rel="noopener noreferrer" class="contact-row">
               <div class="contact-row-left">
                 <span class="contact-icon">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.72-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.86.09-.67.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.72 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.46.1 2.72.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/></svg>
@@ -643,7 +668,7 @@
               <span class="mono" style="font-size:13px;color:var(--accent);">↗</span>
             </a>
 
-            <a href="${DATA.profile.linkedinUrl}" target="_blank" rel="noopener noreferrer" class="contact-row">
+            <a href="${safeUrl(DATA.profile.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="contact-row">
               <div class="contact-row-left">
                 <span class="contact-icon">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5A2 2 0 1 0 5.25 7.5A2 2 0 1 0 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.37 8.22 13.48 9.2 13.02 9.93V8.5H9.65C9.69 9.45 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.03 13.04 12.7 13.14 12.46C13.4 11.8 14 11.12 15.02 11.12C16.34 11.12 16.95 12.13 16.95 13.61V19.5H20.33V13.02H20.44Z"/></svg>
@@ -771,6 +796,75 @@
         copyEmailBtn.addEventListener("click", () => {
           navigator.clipboard?.writeText(DATA.profile.email);
           showToast(ui.contact.copiedEmail);
+        });
+      }
+
+      const toggleMailFormBtn = document.getElementById("toggleMailFormBtn");
+      const mailForm = document.getElementById("directMailForm");
+      const mailStatus = document.getElementById("mailStatus");
+      const mailSubmitBtn = document.getElementById("mailSubmitBtn");
+
+      if (toggleMailFormBtn && mailForm) {
+        toggleMailFormBtn.addEventListener("click", () => {
+          mailForm.classList.toggle("open");
+          if (mailForm.classList.contains("open")) {
+            mailForm.querySelector('input[name="name"]')?.focus();
+          }
+        });
+
+        let lastSentAt = 0;
+        mailForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const fd = new FormData(mailForm);
+          if (fd.get("_honey")) return; // Honeypot spam trap
+
+          const name = String(fd.get("name") || "").trim();
+          const email = String(fd.get("email") || "").trim();
+          const subject = String(fd.get("subject") || "").trim();
+          const message = String(fd.get("message") || "").trim();
+
+          if (!name || !email || !subject || !message) {
+            mailForm.reportValidity();
+            return;
+          }
+
+          if (Date.now() - lastSentAt < 15000) {
+            mailStatus.className = "mail-status err";
+            mailStatus.textContent = ui.contact.formCooldown;
+            return;
+          }
+
+          mailSubmitBtn.disabled = true;
+          mailStatus.className = "mail-status";
+          mailStatus.textContent = ui.contact.formSending;
+
+          try {
+            const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(DATA.profile.email)}`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json",
+              },
+              body: JSON.stringify({
+                name,
+                email,
+                _subject: `[ztcyber00.github.io] ${subject}`,
+                message,
+              }),
+            });
+
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            lastSentAt = Date.now();
+            mailForm.reset();
+            mailStatus.className = "mail-status ok";
+            mailStatus.textContent = ui.contact.formSuccess;
+            showToast(ui.contact.formSuccess);
+          } catch (_err) {
+            mailStatus.className = "mail-status err";
+            mailStatus.textContent = ui.contact.formError;
+          } finally {
+            mailSubmitBtn.disabled = false;
+          }
         });
       }
     } else if (currentRoute.page === "certificates") {

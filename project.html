@@ -3,16 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; base-uri 'self'; object-src 'none';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Yönlendiriliyor — ZeroTrace</title>
-  <script>
-    (function () {
-      var params = new URLSearchParams(window.location.search);
-      var id = params.get("id");
-      window.location.replace(id ? "index.html#project/" + encodeURIComponent(id) : "index.html#projects");
-    })();
-  </script>
+  <link rel="stylesheet" href="css/style.css?v=14" />
+  <script src="js/redirect.js?v=14"></script>
 </head>
-<body style="background:#080a0f;color:#e5e7eb;font-family:sans-serif;padding:32px;">
-  <p>Yönlendiriliyor... <a href="index.html#projects" style="color:#10b981;">Projelere git</a></p>
+<body>
+  <main class="main-stage">
+    <p>Yönlendiriliyor... <a href="index.html#projects">Projelere git</a></p>
+  </main>
 </body>
 </html>

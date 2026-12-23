@@ -229,7 +229,7 @@
     div.style.whiteSpace = "pre-line";
     div.textContent = text;
 
-    if (action && action.hash) {
+    if (action && typeof action.hash === "string" && /^#[a-z0-9/-]+$/i.test(action.hash)) {
       const br = document.createElement("br");
       const a = document.createElement("a");
       a.href = action.hash;
@@ -243,9 +243,12 @@
     messagesEl.scrollTop = messagesEl.scrollHeight;
   }
 
+  let lastAskAt = 0;
   function askQuestion(question) {
-    const clean = question.trim();
+    const clean = String(question || "").trim().slice(0, 240);
     if (!clean) return;
+    if (Date.now() - lastAskAt < 450) return;
+    lastAskAt = Date.now();
     addMessage(clean, true);
 
     const typing = document.createElement("div");
@@ -266,12 +269,14 @@
     const c = COPY[lang];
     inputEl.placeholder = c.placeholder;
 
-    chipsEl.innerHTML = c.chips
-      .map((q) => `<button type="button" class="chip-q">${q}</button>`)
-      .join("");
-
-    chipsEl.querySelectorAll(".chip-q").forEach((btn) => {
-      btn.addEventListener("click", () => askQuestion(btn.textContent));
+    chipsEl.innerHTML = "";
+    c.chips.forEach((q) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip-q";
+      btn.textContent = q;
+      btn.addEventListener("click", () => askQuestion(q));
+      chipsEl.appendChild(btn);
     });
 
     if (resetWelcome || messagesEl.children.length === 0) {

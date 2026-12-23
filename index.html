@@ -5,11 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Taha Yasin Aksin (ZeroTrace) — ztcyber00.github.io</title>
   <meta name="description" content="Taha Yasin Aksin (ZeroTrace / ZTcyber00) — Dijital Adli Bilişim Mühendisliği öğrencisi, Linux & ağ güvenliği projeleri." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://avatars.githubusercontent.com data:; connect-src 'self' https://formsubmit.co; form-action 'self' https://formsubmit.co; base-uri 'self'; object-src 'none';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <link rel="icon" type="image/png" href="https://avatars.githubusercontent.com/u/159052583?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=13" />
+  <link rel="stylesheet" href="css/style.css?v=14" />
 </head>
 <body>
   <canvas id="cyberCanvas" class="cyber-canvas" aria-hidden="true"></canvas>
@@ -124,7 +126,7 @@
       <div class="assistant-messages" id="assistantMessages"></div>
       <div class="assistant-chips" id="assistantChips"></div>
       <form class="assistant-form" id="assistantForm">
-        <input type="text" id="assistantInput" class="assistant-input" autocomplete="off" placeholder="Bir soru yaz..." />
+        <input type="text" id="assistantInput" class="assistant-input" autocomplete="off" maxlength="240" placeholder="Bir soru yaz..." />
         <button type="submit" class="assistant-send" aria-label="Gönder">↵</button>
       </form>
     </div>
@@ -148,8 +150,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/data.js?v=12"></script>
-  <script src="js/main.js?v=12"></script>
-  <script src="js/cyber-assistant.js?v=12"></script>
+  <script src="js/data.js?v=14"></script>
+  <script src="js/main.js?v=14"></script>
+  <script src="js/cyber-assistant.js?v=14"></script>
 </body>
 </html>
