@@ -636,24 +636,9 @@
               </div>
               <div class="contact-row-actions">
                 <button type="button" class="btn btn-secondary btn-sm" id="copyEmailBtn">${esc(ui.contact.copyEmail)}</button>
-                <a href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(DATA.profile.email)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">${esc(ui.contact.openGmail)} ↗</a>
-                <button type="button" class="btn btn-primary btn-sm" id="toggleMailFormBtn">${esc(ui.contact.sendEmail)}</button>
+                <a href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(DATA.profile.email)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">${esc(ui.contact.openGmail)} ↗</a>
               </div>
             </div>
-
-            <form class="mail-form" id="directMailForm" novalidate>
-              <input type="text" name="_honey" class="mail-honeypot" tabindex="-1" autocomplete="off" />
-              <div class="mail-form-row">
-                <input type="text" name="name" class="mail-input" required maxlength="80" placeholder="${esc(ui.contact.formName)}" />
-                <input type="email" name="email" class="mail-input" required maxlength="120" placeholder="${esc(ui.contact.formEmail)}" />
-              </div>
-              <input type="text" name="subject" class="mail-input" required maxlength="140" placeholder="${esc(ui.contact.formSubject)}" />
-              <textarea name="message" class="mail-textarea" required maxlength="2000" placeholder="${esc(ui.contact.formMessage)}"></textarea>
-              <div class="btn-row" style="justify-content:space-between;align-items:center;">
-                <span class="mail-status" id="mailStatus"></span>
-                <button type="submit" class="btn btn-primary btn-sm" id="mailSubmitBtn">${esc(ui.contact.formSubmit)}</button>
-              </div>
-            </form>
 
             <a href="${safeUrl(DATA.profile.githubUrl)}" target="_blank" rel="noopener noreferrer" class="contact-row">
               <div class="contact-row-left">
@@ -796,75 +781,6 @@
         copyEmailBtn.addEventListener("click", () => {
           navigator.clipboard?.writeText(DATA.profile.email);
           showToast(ui.contact.copiedEmail);
-        });
-      }
-
-      const toggleMailFormBtn = document.getElementById("toggleMailFormBtn");
-      const mailForm = document.getElementById("directMailForm");
-      const mailStatus = document.getElementById("mailStatus");
-      const mailSubmitBtn = document.getElementById("mailSubmitBtn");
-
-      if (toggleMailFormBtn && mailForm) {
-        toggleMailFormBtn.addEventListener("click", () => {
-          mailForm.classList.toggle("open");
-          if (mailForm.classList.contains("open")) {
-            mailForm.querySelector('input[name="name"]')?.focus();
-          }
-        });
-
-        let lastSentAt = 0;
-        mailForm.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          const fd = new FormData(mailForm);
-          if (fd.get("_honey")) return; // Honeypot spam trap
-
-          const name = String(fd.get("name") || "").trim();
-          const email = String(fd.get("email") || "").trim();
-          const subject = String(fd.get("subject") || "").trim();
-          const message = String(fd.get("message") || "").trim();
-
-          if (!name || !email || !subject || !message) {
-            mailForm.reportValidity();
-            return;
-          }
-
-          if (Date.now() - lastSentAt < 15000) {
-            mailStatus.className = "mail-status err";
-            mailStatus.textContent = ui.contact.formCooldown;
-            return;
-          }
-
-          mailSubmitBtn.disabled = true;
-          mailStatus.className = "mail-status";
-          mailStatus.textContent = ui.contact.formSending;
-
-          try {
-            const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(DATA.profile.email)}`, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Accept: "application/json",
-              },
-              body: JSON.stringify({
-                name,
-                email,
-                _subject: `[ztcyber00.github.io] ${subject}`,
-                message,
-              }),
-            });
-
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            lastSentAt = Date.now();
-            mailForm.reset();
-            mailStatus.className = "mail-status ok";
-            mailStatus.textContent = ui.contact.formSuccess;
-            showToast(ui.contact.formSuccess);
-          } catch (_err) {
-            mailStatus.className = "mail-status err";
-            mailStatus.textContent = ui.contact.formError;
-          } finally {
-            mailSubmitBtn.disabled = false;
-          }
         });
       }
     } else if (currentRoute.page === "certificates") {
