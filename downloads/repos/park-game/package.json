@@ -1,0 +1,21 @@
+{
+  "name": "park-macera-studio",
+  "version": "1.0.0",
+  "description": "3D Oyun Koleksiyonu - Genis Park Macerasi",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "electron ."
+  },
+  "dependencies": {
+    "matter-js": "^0.20.0",
+    "three": "^0.172.0",
+    "three-mesh-bvh": "^0.8.3",
+    "youtube-chat": "^2.2.0"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "vite": "^6.2.0"
+  }
+}

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Oyun Stüdyosu — Geniş Park Macerası</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <div id="app-stage" class="ratio-16-9">
+
+  <!-- ==================== İLK GİRİŞ EKRANI (YOUTUBE BAĞLANTI KAPISI) ==================== -->
+  <div id="entry-screen" class="screen active">
+    <div class="menu-bg-image"></div>
+    <div class="menu-bg-vignette"></div>
+    <div class="entry-box">
+      <div class="brand-pill" style="margin:0 auto 6px;">
+        <span class="brand-dot"></span>
+        <span class="brand-name">3D CHATPLAY STÜDYOSU</span>
+        <span class="brand-ver">3 OYUN</span>
+      </div>
+      <h1 class="entry-title">Yayına Nasıl Başlayalım?</h1>
+      <p class="entry-sub">
+        YouTube canlı yayın linkini bağlayarak tam otomatik ChatPlay döngüsünü başlatabilir veya linksiz giriş yapıp sonradan Ayarlar'dan bağlanabilirsin.
+      </p>
+
+      <div class="entry-form-box">
+        <label class="setup-label">🔴 YouTube Canlı Yayın Linki / @Kanal Adı</label>
+        <input id="entry-yt-input" type="text" placeholder="https://youtube.com/watch?v=... veya @kanaladi" />
+        <div id="entry-yt-status" class="yt-status-pill">⚪ Hazır — Link girip bağlanabilirsin</div>
+        <button id="btn-entry-connect" class="play-btn">
+          <span>🔴 YOUTUBE İLE BAĞLAN VE BAŞLA</span>
+          <span class="play-arrow">▶</span>
+        </button>
+      </div>
+
+      <div class="entry-divider"><span>veya</span></div>
+
+      <button id="btn-entry-offline" class="icon-btn entry-offline-btn">
+        🎮 Linksiz Giriş (Ana Menüye Geç)
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== YAYIN DÖNGÜSÜ KONTROL ÇUBUĞU ==================== -->
+  <div id="stream-control-bar" class="stream-control-bar hidden">
+    <span id="stream-phase-label" class="stream-phase-label">🗳️ Oyun Oylaması</span>
+    <span id="stream-phase-timer" class="stream-phase-timer">15s</span>
+    <button id="btn-stream-toggle" class="stream-ctrl-btn">⏸ Duraklat</button>
+    <button id="btn-stream-skip" class="stream-ctrl-btn">⏭ Geç</button>
+  </div>
+
+  <!-- ==================== FARKLI OYUNA GİDİLSİN Mİ? (10sn OYLAMA) ==================== -->
+  <div id="switch-vote-modal" class="settings-modal hidden">
+    <div class="settings-box" style="text-align:center;">
+      <div class="hero-eyebrow">CHATPLAY OYLAMASI</div>
+      <h2 class="setup-title">Farklı Oyuna Gidilsin mi?</h2>
+      <p class="setup-hint">Chatten <b>evet</b> veya <b>hayır</b> yazın!</p>
+      <div class="switch-vote-bars">
+        <div class="vote-pill yes">
+          <span>✅ EVET (Ana Menü)</span>
+          <b id="vote-yes-count">0</b>
+        </div>
+        <div class="vote-pill no">
+          <span>❌ HAYIR (Devam Et)</span>
+          <b id="vote-no-count">0</b>
+        </div>
+      </div>
+      <div id="switch-vote-timer" class="switch-vote-timer">10</div>
+    </div>
+  </div>
+
+  <!-- ==================== ANA MENÜ ==================== -->
+  <div id="main-menu" class="screen">
+    <div class="menu-bg-image"></div>
+    <div class="menu-bg-vignette"></div>
+    <canvas id="menu-particles"></canvas>
+
+    <header class="menu-topbar">
+      <div class="brand-pill">
+        <span class="brand-dot"></span>
+        <span class="brand-name">3D OYUN STÜDYOSU</span>
+        <span class="brand-ver">v1.0</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-menu-settings" class="icon-btn" title="Ekran ve Ölçeklendirme Ayarları">⚙️ Ayarlar</button>
+        <button id="btn-menu-fullscreen" class="icon-btn" title="Tam Ekran (F11)">⛶ Tam Ekran</button>
+        <button id="btn-menu-quit" class="icon-btn danger" title="Uygulamadan Çık">✕ Çıkış</button>
+      </div>
+    </header>
+
+    <main class="menu-content">
+      <div class="hero-header">
+        <div class="hero-eyebrow">BİREBİR 3D MODELLER · WINDOWS MASAÜSTÜ UYGULAMASI</div>
+        <h1 class="hero-title">Oyununu Seç</h1>
+        <p class="hero-subtitle">
+          Orijinal 3D harita ve karakterlerinle hazırlanmış özel oyun koleksiyonu. İlk durağımız geniş parkta serbest yürüyüş ve canlı sohbet!
+        </p>
+      </div>
+
+      <section class="game-cards">
+        <!-- OYUN 1 -->
+        <article class="game-card playable" id="card-game-1">
+          <div class="card-glow"></div>
+          <div class="card-top">
+            <span class="badge live">● OYNANABİLİR</span>
+            <span class="card-index">CHAT: 1</span>
+          </div>
+          <h2 class="card-title">1. Geniş Park Macerası</h2>
+          <p class="card-desc">
+            Üstten geniş bakışla 2 dakikalık canlı sohbet ve hareket parkı! Kombolar (ileri, sağ, zıpla — maks 3 hareket) ile karakterini yönet.
+          </p>
+          <div class="card-tags">
+            <span>🌳 Portland Parkı</span>
+            <span>⏱️ 2 Dakika Tur</span>
+            <span>💬 Kombo & Sohbet</span>
+          </div>
+          <div class="menu-vote-bar hidden" id="vote-bar-1"><span>Oy: <b id="vote-cnt-1">0</b></span></div>
+          <button id="btn-play-game-1" class="play-btn">
+            <span>OYUNA BAŞLA</span>
+            <span class="play-arrow">▶</span>
+          </button>
+        </article>
+
+        <!-- OYUN 2 (PİST YARIŞI - AKTİF!) -->
+        <article class="game-card playable race-card" id="card-game-2">
+          <div class="card-glow race-glow"></div>
+          <div class="card-top">
+            <span class="badge live">● OYNANABİLİR</span>
+            <span class="card-index">CHAT: 2</span>
+          </div>
+          <h2 class="card-title">2. Pist Yarışı</h2>
+          <p class="card-desc">
+            2-2-2 dizilimli 3D pist yarışı! Ters 1. takip kamerasıyla tüm yarışçıları gör, kazanan bir sonraki turda 👑 tacını taksın.
+          </p>
+          <div class="card-tags">
+            <span>🏎️ 4 Yarış Arabası</span>
+            <span>🔄 Ters #1 Kamera</span>
+            <span>👑 Taç Sistemi</span>
+          </div>
+          <div class="menu-vote-bar hidden" id="vote-bar-2"><span>Oy: <b id="vote-cnt-2">0</b></span></div>
+          <button id="btn-play-game-2" class="play-btn race-btn">
+            <span>YARIŞA BAŞLA</span>
+            <span class="play-arrow">▶</span>
+          </button>
+        </article>
+
+        <!-- OYUN 3 (MARBLE RACE: THE GAME!) -->
+        <article class="game-card playable marble-card" id="card-game-3">
+          <div class="card-glow marble-glow"></div>
+          <div class="card-top">
+            <span class="badge live">● YENİ · 2D FİZİK</span>
+            <span class="card-index">CHAT: 3</span>
+          </div>
+          <h2 class="card-title">3. Marble Race: Bilye Yarışı</h2>
+          <p class="card-desc">
+            YouTube profil fotoğraflı bilyelerle fizik tabanlı dikey yarış! Çiviler, dönen çarklar, huniler, trambolinler ve her tur yeni harita!
+          </p>
+          <div class="card-tags">
+            <span>🔮 Profil Fotolu Bilye</span>
+            <span>⚙️ Matter.js Fizik</span>
+            <span>🎉 Konfeti & Podyum</span>
+          </div>
+          <div class="menu-vote-bar hidden" id="vote-bar-3"><span>Oy: <b id="vote-cnt-3">0</b></span></div>
+          <button id="btn-play-game-3" class="play-btn marble-btn">
+            <span>BİLYE YARIŞINA GİR</span>
+            <span class="play-arrow">▶</span>
+          </button>
+        </article>
+      </section>
+    </main>
+
+    <footer class="menu-footer">
+      <span>Tüm .glb harita ve karakter dosyaları değiştirilmeden birebir yüklenir.</span>
+      <span>F11: Tam Ekran · ESC: Ana Menü</span>
+    </footer>
+  </div>
+
+  <!-- ==================== AYARLAR MODALI ==================== -->
+  <div id="settings-modal" class="settings-modal hidden">
+    <div class="settings-box">
+      <div class="setup-header">
+        <div>
+          <div class="hero-eyebrow">UYGULAMA AYARLARI</div>
+          <h2 class="setup-title">Ekran Ölçeklendirme</h2>
+        </div>
+        <button id="btn-settings-close" class="icon-btn">✕ Kapat</button>
+      </div>
+
+      <div class="ratio-cards">
+        <button class="ratio-card active" data-ratio="16:9" id="ratio-btn-16-9">
+          <div class="ratio-preview r16-9">16:9</div>
+          <div class="ratio-name">16:9 Yatay (Geniş Ekran)</div>
+          <div class="ratio-desc">Standart bilgisayar tam ekran görünümü</div>
+        </button>
+        <button class="ratio-card" data-ratio="9:16" id="ratio-btn-9-16">
+          <div class="ratio-preview r9-16">9:16</div>
+          <div class="ratio-name">9:16 Dikey (Shorts / Reels)</div>
+          <div class="ratio-desc">Dikey video ve telefon formatına tam sığar</div>
+        </button>
+      </div>
+
+      <div class="setup-hint" style="text-align:center;">
+        Ölçeklendirme hem Ana Menü hem de iki 3D oyunun kamera ve arayüzüne anında uygulanır.
+      </div>
+
+      <div class="yt-settings-section">
+        <div class="setup-label">🔴 YouTube Canlı Sohbet Bağlantısı (ChatPlay)</div>
+        <div class="setup-hint">Canlı yayın linkini, Video ID'sini veya @kanal adını yapıştır. Gelen sohbet hem oyundaki chatte akar hem komutları çalıştırır.</div>
+        <div class="yt-connect-row">
+          <input id="yt-url-input" type="text" placeholder="https://youtube.com/watch?v=... veya @kanaladi" />
+          <button id="btn-yt-connect" class="race-cta-btn">Bağlan</button>
+          <button id="btn-yt-disconnect" class="icon-btn danger hidden">Kes</button>
+        </div>
+        <div id="yt-status-text" class="yt-status-pill">⚪ Bağlı değil</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== KATILIMCI AYAR EKRANI ==================== -->
+  <div id="setup-screen" class="screen">
+    <div class="loading-bg"></div>
+    <div class="setup-box">
+      <div class="setup-header">
+        <div>
+          <div id="setup-eyebrow" class="hero-eyebrow">OYUN HAZIRLIĞI</div>
+          <h2 id="setup-title" class="setup-title">Katılımcıları Belirle</h2>
+        </div>
+        <button id="btn-setup-back" class="icon-btn">← Ana Menü</button>
+      </div>
+
+      <div class="setup-mode-tabs">
+        <button id="btn-mode-bot-yt" class="mode-tab active">🤖 Bot + YouTube</button>
+        <button id="btn-mode-yt-only" class="mode-tab">🔴 Sadece YouTube (Lobi)</button>
+      </div>
+
+      <!-- BOT + YOUTUBE SEÇENEĞİ -->
+      <div id="setup-bot-section" class="setup-section">
+        <div class="setup-count-row">
+          <div class="setup-count-info">
+            <div class="setup-label">Bot / Katılımcı Sayısı</div>
+            <div id="setup-limit-hint" class="setup-hint">Yüksek FPS için maksimum 12 kişi</div>
+          </div>
+          <div class="count-stepper">
+            <button id="btn-count-minus" class="stepper-btn">−</button>
+            <input id="setup-count-input" type="number" min="2" max="12" value="4" />
+            <button id="btn-count-plus" class="stepper-btn">+</button>
+          </div>
+        </div>
+
+        <div class="setup-names-header">
+          <span class="setup-label">Katılımcı İsimleri</span>
+          <button id="btn-setup-random-names" class="small-pill-btn">🎲 Örnek İsimler Doldur</button>
+        </div>
+        <div id="setup-names-grid" class="setup-names-grid"></div>
+      </div>
+
+      <!-- SADECE YOUTUBE CANLI BEKLEME LOBİSİ -->
+      <div id="setup-yt-section" class="setup-section hidden">
+        <div class="yt-lobby-banner">
+          <div>
+            <div id="yt-lobby-status" class="setup-label">⏳ YouTube Chat'ten katılımcılar bekleniyor...</div>
+            <div id="yt-lobby-cmd-hint" class="setup-hint">İzleyiciler chatten "!katıl fırıncı / zombi / zombi2" yazarak katılabilir.</div>
+          </div>
+          <div class="yt-lobby-counter">
+            <span id="yt-lobby-count">0</span> / <span id="yt-lobby-max">12</span>
+          </div>
+        </div>
+        <div id="yt-lobby-list" class="setup-names-grid">
+          <div class="yt-lobby-empty">Henüz kimse katılmadı. YouTube sohbetinden katılım bekleniyor...</div>
+        </div>
+        <div class="yt-lobby-actions">
+          <button id="btn-lobby-open-settings" class="small-pill-btn">⚙️ YouTube Bağlantı Ayarı</button>
+          <button id="btn-lobby-clear" class="small-pill-btn">🗑 Listeyi Temizle</button>
+        </div>
+      </div>
+
+      <div class="setup-footer">
+        <span id="setup-fps-note" class="setup-hint">Tüm karakterler orijinal .glb modellerden paylaşım (instancing) ile oluşturulur.</span>
+        <button id="btn-setup-start" class="play-btn setup-start-btn">
+          <span>OYUNU BAŞLAT</span>
+          <span class="play-arrow">▶</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== YÜKLEME EKRANI ==================== -->
+  <div id="loading-screen" class="screen">
+    <div class="loading-bg"></div>
+    <div class="loading-box">
+      <div class="loading-spinner"></div>
+      <h2 id="loading-title">Geniş Park Hazırlanıyor...</h2>
+      <p id="loading-status">3D harita yükleniyor</p>
+      <div class="progress-track">
+        <div id="loading-bar" class="progress-fill"></div>
+      </div>
+      <div id="loading-percent" class="loading-percent">0%</div>
+    </div>
+  </div>
+
+  <!-- ==================== 3D OYUN EKRANI ==================== -->
+  <div id="game-screen" class="screen">
+    <div id="canvas-container"></div>
+    <div id="speech-layer"></div>
+
+    <!-- HUD -->
+    <div id="game-hud">
+      <!-- Sol Üst: Karakter Değiştirme & Serbest Kamera -->
+      <div class="hud-panel hud-top-left">
+        <div class="hud-label">KONTROL (1-9) · <span id="park-fps" class="fps-pill">60 FPS</span></div>
+        <div class="park-mode-row">
+          <button id="btn-park-freecam" class="char-btn freecam-btn" title="Karaktersiz Serbest Kamera (F)">🎥 Serbest Kamera (F)</button>
+        </div>
+        <div class="char-switcher" id="char-switcher"></div>
+      </div>
+
+      <!-- Sağ Üst: Menü & Kontroller -->
+      <div class="hud-top-right">
+        <div class="controls-pill">
+          <span><b>WASD</b> Yürü</span>
+          <span><b>Shift</b> Koş</span>
+          <span><b>Space</b> Zıpla</span>
+          <span><b>Fare Sürükle</b> Kamera</span>
+          <span><b>E</b> Konuş</span>
+          <span><b>R</b> Merkeze Dön</span>
+        </div>
+        <div class="hud-btn-group">
+          <button id="btn-game-fullscreen" class="hud-action-btn" title="Tam Ekran">⛶</button>
+          <button id="btn-back-menu" class="hud-action-btn primary">⌂ Ana Menü</button>
+        </div>
+      </div>
+
+      <!-- Alt Orta: Konuşma İpucu -->
+      <div id="interact-prompt" class="interact-prompt hidden">
+        <span class="key-cap">E</span>
+        <span id="interact-text">Konuş</span>
+      </div>
+
+      <!-- Alt Sol: ChatPlay Komut & Sohbet Paneli -->
+      <div class="hud-bottom-left">
+        <div class="chatplay-panel" id="park-chatplay">
+          <div class="chatplay-header">
+            <span>💬 OYUN İÇİ SOHBET & KOMUTLAR</span>
+            <span class="chatplay-hint">ileri · geri · sağ · sol · zıpla</span>
+          </div>
+          <div id="park-chat-log" class="chatplay-log"></div>
+          <form id="park-chat-form" class="chatplay-form">
+            <input id="park-chat-user" class="chat-user-inp" type="text" maxlength="16" value="Taha" placeholder="İsim" />
+            <input id="park-chat-msg" class="chat-msg-inp" type="text" maxlength="90" placeholder="ileri · geri · sağ · sol · zıpla..." />
+            <button type="submit">Gönder</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Alt Sağ: Mini Harita -->
+      <div class="minimap-box">
+        <canvas id="minimap-canvas" width="160" height="160"></canvas>
+        <div class="minimap-label">PARK RADARI</div>
+      </div>
+    </div>
+
+    <!-- Etkileşimli Diyalog Paneli -->
+    <div id="dialogue-panel" class="dialogue-panel hidden">
+      <div class="dialogue-header">
+        <div class="dialogue-who">
+          <span id="dialogue-dot" class="char-dot"></span>
+          <div>
+            <div id="dialogue-name" class="dialogue-name">Karakter</div>
+            <div id="dialogue-role" class="dialogue-role">Park Sakini</div>
+          </div>
+        </div>
+        <button id="dialogue-close" class="dialogue-close-btn">✕ Kapat (ESC)</button>
+      </div>
+      <div id="dialogue-text" class="dialogue-text">Merhaba!</div>
+      <div id="dialogue-choices" class="dialogue-choices"></div>
+      <form id="dialogue-form" class="dialogue-form">
+        <input id="dialogue-custom-input" type="text" maxlength="100" placeholder="Kendi cümleni yaz ve gönder..." />
+        <button type="submit">Gönder</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 3D YARIŞ OYUNU EKRANI ==================== -->
+  <div id="race-screen" class="screen">
+    <div id="race-canvas-container"></div>
+
+    <!-- 5 Kamera Çerçeve & Etiket Katmanı -->
+    <div id="race-grid-overlay" class="race-grid-overlay">
+      <div class="cam-pane overview-pane" data-cam="overview" title="Tam ekran 1. Takip Görüşü için tıkla">
+        <div class="cam-label">
+          <span class="rec-dot"></span>
+          <span id="overview-cam-title">GENEL GÖRÜŞ · #1 TAKİP</span>
+        </div>
+      </div>
+      <div class="cam-subgrid">
+        <div class="cam-pane" data-slot="0" title="Tam ekran izlemek için tıkla">
+          <div class="cam-label"><span class="char-dot" id="cam-dot-0" style="background:#ef4444"></span><span id="cam-name-0">1. Yarışmacı</span><span class="cam-stat" id="cam-stat-0">#1 · 0 km/h</span></div>
+        </div>
+        <div class="cam-pane" data-slot="1" title="Tam ekran izlemek için tıkla">
+          <div class="cam-label"><span class="char-dot" id="cam-dot-1" style="background:#f59e0b"></span><span id="cam-name-1">2. Yarışmacı</span><span class="cam-stat" id="cam-stat-1">#2 · 0 km/h</span></div>
+        </div>
+        <div class="cam-pane" data-slot="2" title="Tam ekran izlemek için tıkla">
+          <div class="cam-label"><span class="char-dot" id="cam-dot-2" style="background:#38bdf8"></span><span id="cam-name-2">3. Yarışmacı</span><span class="cam-stat" id="cam-stat-2">#3 · 0 km/h</span></div>
+        </div>
+        <div class="cam-pane" data-slot="3" title="Tam ekran izlemek için tıkla">
+          <div class="cam-label"><span class="char-dot" id="cam-dot-3" style="background:#a855f7"></span><span id="cam-name-3">4. Yarışmacı</span><span class="cam-stat" id="cam-stat-3">#4 · 0 km/h</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Yarış Kontrol Üst Çubuğu -->
+    <div class="race-topbar">
+      <div class="race-controls-left">
+        <button id="btn-race-start" class="race-cta-btn">🏁 BAŞLAT</button>
+        <button id="btn-race-pause" class="hud-action-btn" disabled>⏸</button>
+        <button id="btn-race-reset" class="hud-action-btn" title="Sıfırla">↺</button>
+        <button id="btn-race-speed" class="hud-action-btn">1x</button>
+        <button id="btn-race-toggle-rank" class="hud-action-btn active" title="Sıralamayı Aç/Kapat">🏆</button>
+        <button id="btn-race-toggle-chat" class="hud-action-btn active" title="ChatPlay Panelini Aç/Kapat">💬</button>
+        <button id="btn-race-cam-page" class="hud-action-btn hidden">📹</button>
+        <span id="race-fps" class="fps-pill">60 FPS</span>
+      </div>
+      <div class="race-cam-bar" id="race-cam-bar"></div>
+      <div class="hud-btn-group">
+        <button id="btn-race-fullscreen" class="hud-action-btn" title="Tam Ekran">⛶</button>
+        <button id="btn-race-back-menu" class="hud-action-btn primary">⌂ Ana Menü</button>
+      </div>
+    </div>
+
+    <!-- Canlı Sıralama -->
+    <div class="race-leaderboard" id="race-leaderboard">
+      <div class="hud-label">CANLI SIRALAMA (1 TUR)</div>
+      <div id="race-rank-list" class="race-rank-list"></div>
+    </div>
+
+    <!-- Yarış ChatPlay Katılım Paneli -->
+    <div class="race-chatplay-wrap">
+      <div class="chatplay-panel" id="race-chatplay">
+        <div class="chatplay-header">
+          <span>💬 YARIŞ SOHBETİ</span>
+          <span class="chatplay-hint">Canlı sohbet mesajları burada akar</span>
+        </div>
+        <div id="race-chat-log" class="chatplay-log"></div>
+        <form id="race-chat-form" class="chatplay-form">
+          <input id="race-chat-user" class="chat-user-inp" type="text" maxlength="16" value="Taha" placeholder="İsim" />
+          <input id="race-chat-msg" class="chat-msg-inp" type="text" maxlength="60" placeholder="Sohbet mesajı yaz..." />
+          <button type="submit">Gönder</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 3-2-1 BAŞLA Geri Sayım -->
+    <div id="race-countdown" class="race-countdown hidden">3</div>
+
+    <!-- Yarış Bitti Podyumu -->
+    <div id="race-finish-modal" class="race-finish-modal hidden">
+      <h2 id="race-winner-title">🏆 YARIŞ TAMAMLANDI!</h2>
+      <div id="race-podium-list" class="race-podium-list"></div>
+      <div class="race-finish-actions">
+        <button id="btn-race-again" class="race-cta-btn">🏁 YENİ TURU BAŞLAT</button>
+        <button id="btn-race-finish-menu" class="hud-action-btn primary">⌂ Ana Menü</button>
+      </div>
+    </div>
+  </div>
+  <!-- ==================== 3. OYUN: MARBLE RACE (BİLYE YARIŞI) ==================== -->
+  <div id="marble-screen" class="screen">
+    <div id="marble-canvas-container"></div>
+
+    <div class="race-topbar">
+      <div class="race-controls-left">
+        <button id="btn-marble-start" class="race-cta-btn">🏁 BAŞLAT</button>
+        <button id="btn-marble-pause" class="hud-action-btn" disabled>⏸</button>
+        <button id="btn-marble-newmap" class="hud-action-btn">🗺️ Yeni Harita</button>
+        <span id="marble-fps" class="fps-pill">60 FPS</span>
+      </div>
+      <div class="hud-btn-group">
+        <button id="btn-marble-fullscreen" class="hud-action-btn" title="Tam Ekran">⛶</button>
+        <button id="btn-marble-back-menu" class="hud-action-btn primary">⌂ Ana Menü</button>
+      </div>
+    </div>
+
+    <div class="race-leaderboard" id="marble-leaderboard">
+      <div class="hud-label">BİLYE SIRALAMASI</div>
+      <div id="marble-rank-list" class="race-rank-list"></div>
+    </div>
+
+    <div id="marble-finish-modal" class="race-finish-modal hidden">
+      <h2 id="marble-winner-title">🏆 KAZANAN!</h2>
+      <div id="marble-podium-list" class="race-podium-list"></div>
+      <div class="race-finish-actions">
+        <button id="btn-marble-again" class="race-cta-btn">🗺️ YENİ HARİTA & TEKRAR</button>
+        <button id="btn-marble-finish-menu" class="hud-action-btn primary">⌂ Ana Menü</button>
+      </div>
+    </div>
+  </div>
+
+  </div> <!-- /#app-stage -->
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

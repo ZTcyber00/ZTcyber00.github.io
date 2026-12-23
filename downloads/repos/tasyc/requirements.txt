@@ -1,0 +1,9 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+psutil>=6.0.0
+winrt-Windows.Foundation>=4.0.0
+winrt-Windows.Foundation.Collections>=4.0.0
+winrt-Windows.Media.Control>=4.0.0
+mss>=10.0.0
+pillow>=11.0.0
+numpy>=2.0.0

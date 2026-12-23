@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXORA CAMERA STUDIO</title>
+  <style>
+    :root {
+      --bg-main: #080D19;
+      --bg-sec: #0D1627;
+      --bg-card: #111D30;
+      --border: #1B3047;
+      --accent: #16A6D8;
+      --accent-2: #38BDF8;
+      --text-main: #E8EEF7;
+      --text-sec: #8C9BB0;
+      --success: #22C58B;
+      --error: #EF5350;
+      --warn: #F59E0B;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px 20px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--bg-sec);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 38px; height: 38px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--accent);
+      color: var(--accent-2);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 14px; letter-spacing: 0.5px;
+    }
+    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 12px; color: var(--text-sec); }
+    .header-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 6px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 600;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-sec); }
+    .status-pill.connected .status-dot { background: var(--success); }
+    .status-pill.connected { border-color: rgba(34,197,139,0.45); color: var(--success); }
+    .status-pill.connecting .status-dot { background: var(--warn); }
+    .status-pill.connecting { border-color: rgba(245,158,11,0.45); color: var(--warn); }
+    .status-pill.error .status-dot { background: var(--error); }
+    .status-pill.error { border-color: rgba(239,83,80,0.45); color: var(--error); }
+    .uptime-box {
+      font-variant-numeric: tabular-nums;
+      font-size: 12px; color: var(--text-sec);
+      padding: 6px 10px; border-radius: 6px;
+      background: var(--bg-card); border: 1px solid var(--border);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 16px;
+      align-items: start;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .stage-col { display: flex; flex-direction: column; gap: 12px; }
+
+    /* Camera Viewport */
+    .viewport {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      background: #050912;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .viewport:fullscreen { height: 100vh; width: 100vw; border-radius: 0; border: none; }
+    .viewport img#cam {
+      max-width: 100%; max-height: 100%;
+      object-fit: contain;
+      display: block;
+      transition: transform 0.12s ease;
+    }
+    .viewport-overlay {
+      position: absolute; inset: 0; z-index: 3;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      background: #080D19;
+      color: var(--text-sec);
+      text-align: center; padding: 20px;
+    }
+    .viewport-overlay.hidden { display: none; }
+    .rec-badge {
+      display: none; position: absolute; top: 12px; left: 12px; z-index: 4;
+      background: var(--error); color: #fff;
+      padding: 4px 10px; border-radius: 4px;
+      font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+    }
+    .stream-meta {
+      position: absolute; top: 12px; right: 12px; z-index: 4;
+      background: rgba(8,13,25,0.8); border: 1px solid var(--border);
+      color: var(--text-sec); padding: 4px 8px; border-radius: 4px;
+      font-size: 11px; font-variant-numeric: tabular-nums;
+    }
+    .flash-overlay {
+      position: absolute; inset: 0; z-index: 5;
+      background: #fff; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease-out;
+    }
+    .flash-overlay.active { opacity: 0.85; transition: none; }
+    .fs-exit-btn {
+      display: none; position: absolute; bottom: 16px; right: 16px; z-index: 6;
+    }
+    .viewport:fullscreen .fs-exit-btn { display: inline-flex; }
+
+    /* Capture Bar */
+    .capture-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .capture-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Buttons & Inputs */
+    button, .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-sec);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    button:hover:not(:disabled), .btn:hover { border-color: var(--accent); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    button.primary, .btn.primary {
+      background: var(--accent); border-color: var(--accent); color: #05101C;
+    }
+    button.primary:hover:not(:disabled), .btn.primary:hover { background: var(--accent-2); border-color: var(--accent-2); }
+    button.danger { background: rgba(239,83,80,0.14); border-color: var(--error); color: var(--error); }
+    button.recording { background: var(--error); border-color: var(--error); color: #fff; }
+    button.lg { padding: 11px 20px; font-size: 14px; }
+    button.sm { padding: 5px 10px; font-size: 12px; }
+    button.active-chip { border-color: var(--accent); background: rgba(22,166,216,0.16); color: var(--accent-2); }
+
+    select, input[type="range"] { accent-color: var(--accent); }
+    select {
+      background: var(--bg-sec); color: var(--text-main);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 6px 10px; font-size: 12px;
+    }
+
+    /* Side Control Panel */
+    .panel-section { display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .panel-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-sec); display: flex; justify-content: space-between; align-items: center; }
+    .btn-group { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .btn-group-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .slider-row { display: flex; flex-direction: column; gap: 4px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-sec); }
+    .hw-note { font-size: 11px; color: var(--text-sec); background: var(--bg-sec); border: 1px solid var(--border); border-radius: 6px; padding: 8px; }
+
+    /* Media Gallery */
+    .gallery-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .gallery-stats { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .stat-chip {
+      font-size: 12px; color: var(--text-sec);
+      background: var(--bg-sec); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 6px;
+    }
+    .gallery-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .filter-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .bulk-bar {
+      display: none; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+      padding: 10px 12px; margin-bottom: 14px;
+      background: var(--bg-sec); border: 1px solid var(--accent); border-radius: 8px;
+    }
+    .bulk-bar.visible { display: flex; }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .media-grid.list-view {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .media-card {
+      background: var(--bg-sec);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      transition: border-color 0.15s ease;
+    }
+    .media-card:hover { border-color: var(--accent); }
+    .media-card.selected { border-color: var(--accent-2); }
+    .media-grid.list-view .media-card {
+      flex-direction: row; align-items: center; padding-right: 10px;
+    }
+    .media-thumb-wrap {
+      position: relative;
+      height: 150px;
+      background: #060B15;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .media-grid.list-view .media-thumb-wrap {
+      width: 110px; height: 72px; flex-shrink: 0;
+    }
+    .media-thumb-wrap img, .media-thumb-wrap video {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .media-check {
+      position: absolute; top: 8px; left: 8px; z-index: 2;
+      width: 18px; height: 18px; cursor: pointer;
+    }
+    .media-type-badge {
+      position: absolute; top: 8px; right: 8px;
+      background: rgba(8,13,25,0.86); border: 1px solid var(--border);
+      color: var(--accent-2); font-size: 10px; font-weight: 700;
+      padding: 2px 6px; border-radius: 4px;
+    }
+    .video-play-icon {
+      position: absolute;
+      width: 38px; height: 38px; border-radius: 50%;
+      background: rgba(8,13,25,0.82); border: 1px solid var(--accent-2);
+      color: var(--text-main); display: grid; place-items: center;
+      font-size: 14px; pointer-events: none;
+    }
+    .media-body {
+      padding: 10px;
+      display: flex; flex-direction: column; gap: 6px; flex: 1;
+    }
+    .media-name {
+      font-size: 12px; font-weight: 600; color: var(--text-main);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .media-meta { font-size: 11px; color: var(--text-sec); display: flex; justify-content: space-between; }
+    .media-actions { display: flex; gap: 6px; margin-top: 2px; }
+
+    /* Modals */
+    .modal {
+      display: none; position: fixed; inset: 0; z-index: 1000;
+      background: rgba(5,9,18,0.86);
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 920px; max-height: 92vh;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px; overflow: hidden;
+    }
+    .modal-box.narrow { max-width: 480px; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .modal-title { font-size: 15px; font-weight: 700; }
+    .modal-content {
+      flex: 1; overflow: auto;
+      display: flex; align-items: center; justify-content: center;
+      background: #060B15; border-radius: 6px; padding: 8px;
+      min-height: 160px;
+    }
+    .modal-content.list-body { display: block; padding: 10px; max-height: 55vh; }
+    .modal-content img { max-width: 100%; max-height: 68vh; transition: transform 0.15s ease; }
+    .modal-content video { max-width: 100%; max-height: 68vh; }
+    .modal-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .trash-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; border-bottom: 1px solid var(--border);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed; bottom: 18px; right: 18px; z-index: 1200;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .toast {
+      background: var(--bg-card); border: 1px solid var(--accent);
+      color: var(--text-main); padding: 10px 14px; border-radius: 8px;
+      font-size: 13px; max-width: 340px;
+    }
+    .toast.success { border-color: var(--success); }
+    .toast.error { border-color: var(--error); }
+
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+      .viewport { height: 380px; }
+    }
+    @media (max-width: 600px) {
+      .app-shell { padding: 10px 10px 30px; }
+      .viewport { height: 290px; }
+      .media-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">NX</div>
+        <div>
+          <div class="brand-title">NEXORA CAMERA STUDIO</div>
+          <div class="brand-sub">Professional Mobile Camera Interface</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="status-pill disconnected" id="statusPill">
+          <span class="status-dot"></span>
+          <span id="statusText">Disconnected</span>
+        </div>
+        <div class="uptime-box" id="uptimeBox">Süre: 00:00</div>
+        <button class="sm" onclick="openTrashModal()">Çöp Kutusu (<span id="trashBadge">0</span>)</button>
+        <button class="sm" onclick="toggleSettingsHint()">⚙ Ayarlar</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <section class="workspace">
+      <!-- Left: Camera Preview & Capture Bar -->
+      <div class="stage-col">
+        <div class="card">
+          <div class="viewport" id="viewport">
+            <div class="rec-badge" id="recBadge">● REC 00:00</div>
+            <div class="stream-meta" id="streamMeta">-- x -- • 0 FPS</div>
+            <div class="flash-overlay" id="flashOverlay"></div>
+            <img id="cam" src="/camera.mjpeg" crossorigin="anonymous" alt="Kamera Akışı" />
+            <div class="viewport-overlay" id="viewportOverlay">
+              <strong id="overlayTitle">Kamera Bağlantısı Bekleniyor</strong>
+              <span id="overlaySub">Telefondaki Tasyc uygulamasından "Kamerayı Başlat" butonuna dokunun.</span>
+            </div>
+            <button class="fs-exit-btn sm" onclick="toggleFullscreen()">Tam Ekrandan Çık (ESC)</button>
+          </div>
+
+          <div class="capture-bar" style="margin-top: 12px;">
+            <div class="capture-actions">
+              <button class="primary lg" id="snapBtn" onclick="takeSnapshot()">📷 Fotoğraf Çek</button>
+              <button class="lg" id="recBtn" onclick="toggleRecord()">⏺ Video Kaydı Başlat</button>
+            </div>
+            <div class="capture-actions">
+              <button onclick="toggleFullscreen()">⛶ Tam Ekran</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Side Control Panel -->
+      <aside class="card" id="controlPanel">
+        <div class="panel-section">
+          <div class="section-title">
+            <span>Önizleme Kontrolleri</span>
+            <button class="sm" onclick="resetPreviewControls()">Sıfırla</button>
+          </div>
+          <div class="btn-group">
+            <button class="sm" id="mirrorBtn" onclick="toggleMirror()">⇄ Aynalama</button>
+            <button class="sm" onclick="toggleFullscreen()">⛶ Tam Ekran</button>
+          </div>
+          <div class="slider-row">
+            <div class="slider-label"><span>Döndürme</span><span id="rotVal">0°</span></div>
+            <div class="btn-group-4">
+              <button class="sm active-chip" data-rot="0" onclick="setRotation(0)">0°</button>
+              <button class="sm" data-rot="90" onclick="setRotation(90)">90°</button>
+              <button class="sm" data-rot="180" onclick="setRotation(180)">180°</button>
+              <button class="sm" data-rot="270" onclick="setRotation(270)">270°</button>
+            </div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-label"><span>Dijital Zoom</span><span id="zoomVal">1.0x</span></div>
+            <input type="range" id="zoomSlider" min="1" max="3" step="0.1" value="1" oninput="setPreviewZoom(this.value)" />
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-title"><span>Görüntü Ayarları (Önizleme)</span></div>
+          <div class="slider-row">
+            <div class="slider-label"><span>Parlaklık</span><span id="brightVal">100%</span></div>
+            <input type="range" id="brightSlider" min="50" max="150" step="5" value="100" oninput="setPreviewFilters()" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label"><span>Kontrast</span><span id="contrastVal">100%</span></div>
+            <input type="range" id="contrastSlider" min="50" max="150" step="5" value="100" oninput="setPreviewFilters()" />
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-title"><span>Telefon Donanım Kontrolleri</span></div>
+          <div class="btn-group">
+            <button class="sm" disabled title="Telefondan değiştirilir">Arka / Ön Kamera</button>
+            <button class="sm" disabled title="Bu akışta desteklenmiyor">Flaş (Desteklenmiyor)</button>
+          </div>
+          <div class="btn-group">
+            <button class="sm" disabled title="Otomatik">Odak: Oto</button>
+            <button class="sm" disabled title="Otomatik">Pozlama / WB: Oto</button>
+          </div>
+          <div class="hw-note" id="hwInfoNote">
+            Tespit edilen akış: <strong id="detectedStreamInfo">Bekleniyor...</strong><br />
+            Ön/Arka kamera seçimi telefondaki Tasyc ekranından yapılır; 60 FPS donanım kanalı bu cihazda aktif değildir.
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Advanced Media Gallery -->
+    <section class="card">
+      <div class="gallery-header">
+        <div>
+          <strong style="font-size: 16px;">Medya Galerisi</strong>
+          <div class="gallery-stats" style="margin-top: 6px;">
+            <span class="stat-chip">Toplam: <strong id="countTotal">0</strong></span>
+            <span class="stat-chip">Fotoğraf: <strong id="countPhotos">0</strong></span>
+            <span class="stat-chip">Video: <strong id="countVideos">0</strong></span>
+          </div>
+        </div>
+        <div class="capture-actions">
+          <button class="sm" onclick="loadGallery()">↻ Yenile</button>
+          <button class="sm" id="viewModeBtn" onclick="toggleViewMode()">☰ Liste Görünümü</button>
+        </div>
+      </div>
+
+      <div class="gallery-toolbar">
+        <div class="filter-tabs">
+          <button class="sm active-chip" data-filter="all" onclick="setFilter('all')">Tümü</button>
+          <button class="sm" data-filter="photo" onclick="setFilter('photo')">Fotoğraflar</button>
+          <button class="sm" data-filter="video" onclick="setFilter('video')">Videolar</button>
+        </div>
+        <div class="capture-actions">
+          <label style="font-size: 12px; color: var(--text-sec);">Sırala:</label>
+          <select id="sortSelect" onchange="loadGallery()">
+            <option value="newest">En Yeni</option>
+            <option value="oldest">En Eski</option>
+            <option value="name">Dosya Adı (A-Z)</option>
+            <option value="size">Boyut (Büyükten Küçüğe)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bulk-bar" id="bulkBar">
+        <div class="capture-actions">
+          <button class="sm" onclick="toggleSelectAll()">Tümünü Seç / Bırak</button>
+          <span style="font-size: 13px;"><strong id="selectedCount">0</strong> dosya seçildi</span>
+        </div>
+        <div class="capture-actions">
+          <button class="sm primary" onclick="downloadSelectedZip()">⬇ Seçilenleri ZIP İndir</button>
+          <button class="sm danger" onclick="askDelete(Array.from(selectedFiles))">🗑 Seçilenleri Sil</button>
+        </div>
+      </div>
+
+      <div class="media-grid" id="mediaGrid"></div>
+    </section>
+  </div>
+
+  <!-- Lightbox Preview Modal -->
+  <div class="modal" id="lightboxModal" onclick="if(event.target===this) closeLightbox()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="lbTitle">Önizleme</div>
+        <button class="sm" onclick="closeLightbox()">✕ Kapat</button>
+      </div>
+      <div class="modal-content" id="lbContent"></div>
+      <div class="modal-foot">
+        <div class="capture-actions" id="lbZoomControls">
+          <button class="sm" onclick="adjustLightboxZoom(0.25)">+ Yakınlaştır</button>
+          <button class="sm" onclick="adjustLightboxZoom(-0.25)">- Uzaklaştır</button>
+          <button class="sm" onclick="resetLightboxZoom()">Sıfırla</button>
+        </div>
+        <div class="capture-actions">
+          <a class="btn sm primary" id="lbDownload" href="#" download>⬇ İndir</a>
+          <button class="sm danger" id="lbDeleteBtn">🗑 Sil</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal" id="confirmModal" onclick="if(event.target===this) closeConfirmModal()">
+    <div class="modal-box narrow">
+      <div class="modal-head">
+        <div class="modal-title" id="confirmTitle">Silme Onayı</div>
+        <button class="sm" onclick="closeConfirmModal()">✕</button>
+      </div>
+      <div id="confirmMessage" style="color: var(--text-sec); font-size: 13px;"></div>
+      <div class="modal-foot" style="justify-content: flex-end;">
+        <button class="sm" onclick="closeConfirmModal()">İptal</button>
+        <button class="sm danger" id="confirmActionBtn">Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trash Modal -->
+  <div class="modal" id="trashModal" onclick="if(event.target===this) closeTrashModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title">Çöp Kutusu (<span id="trashModalCount">0</span>)</div>
+        <button class="sm" onclick="closeTrashModal()">✕ Kapat</button>
+      </div>
+      <div class="modal-content list-body" id="trashList"></div>
+      <div class="modal-foot">
+        <button class="sm" onclick="restoreAllTrash()">↺ Tümünü Geri Yükle</button>
+        <button class="sm danger" onclick="askPermanentDeleteAll()">✕ Çöp Kutusunu Boşalt</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+  <canvas id="recCanvas" style="display:none;"></canvas>
+
+  <script>
+    const camImg = document.getElementById('cam');
+    const viewport = document.getElementById('viewport');
+    const viewportOverlay = document.getElementById('viewportOverlay');
+    const overlayTitle = document.getElementById('overlayTitle');
+    const overlaySub = document.getElementById('overlaySub');
+    const statusPill = document.getElementById('statusPill');
+    const statusText = document.getElementById('statusText');
+    const uptimeBox = document.getElementById('uptimeBox');
+    const streamMeta = document.getElementById('streamMeta');
+    const detectedStreamInfo = document.getElementById('detectedStreamInfo');
+    const flashOverlay = document.getElementById('flashOverlay');
+    const snapBtn = document.getElementById('snapBtn');
+    const recBtn = document.getElementById('recBtn');
+    const recBadge = document.getElementById('recBadge');
+    const mediaGrid = document.getElementById('mediaGrid');
+    const bulkBar = document.getElementById('bulkBar');
+    const selectedCountEl = document.getElementById('selectedCount');
+    const canvas = document.getElementById('recCanvas');
+
+    let isMirrored = false;
+    let rotationDeg = 0;
+    let previewZoom = 1.0;
+    let currentFilter = 'all';
+    let isListView = false;
+    let galleryItems = [];
+    let selectedFiles = new Set();
+    let lbZoom = 1.0;
+    let recorder = null, chunks = [], drawTimer = null, recSec = 0, recTimer = null;
+    let audioCtx = null, audioWs = null;
+
+    function fmtDuration(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function fmtSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function fmtDate(ts) {
+      return new Date(ts * 1000).toLocaleString('tr-TR', {
+        day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    function toast(msg, type = 'info') {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast ' + type;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    /* Status Polling */
+    async function pollStatus() {
+      try {
+        const res = await fetch('/api/v1/camera/status');
+        const st = await res.json();
+        statusText.textContent = st.state;
+        statusPill.className = 'status-pill ' + st.state.toLowerCase();
+        uptimeBox.textContent = 'Süre: ' + fmtDuration(st.connected_seconds || 0);
+
+        const resText = (st.width && st.height) ? `${st.width}x${st.height}` : '-- x --';
+        streamMeta.textContent = `${resText} • ${st.fps || 0} FPS`;
+        detectedStreamInfo.textContent = st.state === 'Connected' ? `${resText} @ ${st.fps} FPS` : st.state;
+
+        if (st.state === 'Connected') {
+          camImg.style.visibility = 'visible';
+          viewportOverlay.classList.add('hidden');
+        } else {
+          camImg.style.visibility = 'hidden';
+          viewportOverlay.classList.remove('hidden');
+          overlayTitle.textContent = st.state === 'Connecting' ? 'Görüntü Yükleniyor...' : 'Kamera Bağlı Değil';
+          overlaySub.textContent = st.error || 'Telefondaki Tasyc uygulamasından "Kamerayı Başlat" butonuna dokunun.';
+        }
+      } catch (_) {
+        statusText.textContent = 'Error';
+        statusPill.className = 'status-pill error';
+      }
+    }
+
+    /* Preview Controls */
+    function applyPreviewTransform() {
+      const sx = isMirrored ? -previewZoom : previewZoom;
+      const sy = previewZoom;
+      camImg.style.transform = `scale(${sx}, ${sy}) rotate(${rotationDeg}deg)`;
+    }
+
+    function toggleMirror() {
+      isMirrored = !isMirrored;
+      document.getElementById('mirrorBtn').classList.toggle('active-chip', isMirrored);
+      applyPreviewTransform();
+    }
+
+    function setRotation(deg) {
+      rotationDeg = deg;
+      document.getElementById('rotVal').textContent = deg + '°';
+      document.querySelectorAll('[data-rot]').forEach(b => {
+        b.classList.toggle('active-chip', Number(b.dataset.rot) === deg);
+      });
+      applyPreviewTransform();
+    }
+
+    function setPreviewZoom(val) {
+      previewZoom = Number(val);
+      document.getElementById('zoomVal').textContent = previewZoom.toFixed(1) + 'x';
+      applyPreviewTransform();
+    }
+
+    function setPreviewFilters() {
+      const b = document.getElementById('brightSlider').value;
+      const c = document.getElementById('contrastSlider').value;
+      document.getElementById('brightVal').textContent = b + '%';
+      document.getElementById('contrastVal').textContent = c + '%';
+      camImg.style.filter = `brightness(${b}%) contrast(${c}%)`;
+    }
+
+    function resetPreviewControls() {
+      isMirrored = false;
+      document.getElementById('mirrorBtn').classList.remove('active-chip');
+      document.getElementById('zoomSlider').value = 1;
+      document.getElementById('brightSlider').value = 100;
+      document.getElementById('contrastSlider').value = 100;
+      setRotation(0);
+      setPreviewZoom(1);
+      setPreviewFilters();
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) viewport.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    function toggleSettingsHint() {
+      toast('Ön/Arka kamera seçimi telefondan, önizleme ayarları sağ panelden yapılır.');
+    }
+
+    /* Snapshot & Recording */
+    async function takeSnapshot() {
+      snapBtn.disabled = true;
+      snapBtn.textContent = 'Çekiliyor...';
+      flashOverlay.classList.add('active');
+      requestAnimationFrame(() => setTimeout(() => flashOverlay.classList.remove('active'), 40));
+
+      try {
+        const res = await fetch('/api/v1/camera/snapshot', { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Fotoğraf çekilemedi');
+        toast('Fotoğraf kaydedildi: ' + data.filename, 'success');
+        await loadGallery();
+      } catch (e) {
+        toast(e.message, 'error');
+      } finally {
+        snapBtn.disabled = false;
+        snapBtn.textContent = '📷 Fotoğraf Çek';
+      }
+    }
+
+    function toggleRecord() {
+      if (recorder && recorder.state === 'recording') {
+        recorder.stop();
+        clearInterval(drawTimer);
+        clearInterval(recTimer);
+        if (audioWs) { audioWs.close(); audioWs = null; }
+        if (audioCtx) { audioCtx.close(); audioCtx = null; }
+        recBtn.textContent = '⏺ Video Kaydı Başlat';
+        recBtn.classList.remove('recording');
+        recBadge.style.display = 'none';
+        return;
+      }
+      if (!camImg.naturalWidth) {
+        toast('Kayıt için önce telefon kamerasını başlatın.', 'error');
+        return;
+      }
+      try {
+        canvas.width = camImg.naturalWidth;
+        canvas.height = camImg.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        drawTimer = setInterval(() => ctx.drawImage(camImg, 0, 0), 66);
+        const videoStream = canvas.captureStream(15);
+
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+        const audioDest = audioCtx.createMediaStreamDestination();
+        let nextPlayTime = audioCtx.currentTime;
+        const wsProto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+        audioWs = new WebSocket(wsProto + location.host + '/ws/audio_listen');
+        audioWs.binaryType = 'arraybuffer';
+        audioWs.onmessage = (ev) => {
+          if (!audioCtx) return;
+          const pcm16 = new Int16Array(ev.data);
+          if (pcm16.length === 0) return;
+          const f32 = new Float32Array(pcm16.length);
+          for (let i = 0; i < pcm16.length; i++) f32[i] = pcm16[i] / 32768.0;
+          const buf = audioCtx.createBuffer(1, f32.length, 16000);
+          buf.getChannelData(0).set(f32);
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          src.connect(audioDest);
+          const startAt = Math.max(audioCtx.currentTime, nextPlayTime);
+          src.start(startAt);
+          nextPlayTime = startAt + buf.duration;
+        };
+
+        const combined = new MediaStream([
+          ...videoStream.getVideoTracks(),
+          ...audioDest.stream.getAudioTracks()
+        ]);
+        chunks = [];
+        recorder = new MediaRecorder(combined, { mimeType: 'video/webm' });
+        recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = async () => {
+          try {
+            const blob = new Blob(chunks, { type: 'video/webm' });
+            const res = await fetch('/api/v1/camera/video', { method: 'POST', body: blob });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || 'Video kaydedilemedi');
+            toast('Video kaydedildi: ' + data.filename, 'success');
+            await loadGallery();
+          } catch (err) {
+            toast(err.message, 'error');
+          }
+        };
+
+        recorder.start();
+        recSec = 0;
+        recBadge.style.display = 'block';
+        recBadge.textContent = '● REC 00:00';
+        recBtn.textContent = '⏹ Kaydı Durdur (00:00)';
+        recBtn.classList.add('recording');
+        recTimer = setInterval(() => {
+          recSec++;
+          const t = fmtDuration(recSec);
+          recBadge.textContent = '● REC ' + t;
+          recBtn.textContent = '⏹ Kaydı Durdur (' + t + ')';
+        }, 1000);
+      } catch (err) {
+        toast('Kayıt hatası: ' + err.message, 'error');
+      }
+    }
+
+    /* Media Gallery */
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('[data-filter]').forEach(b => {
+        b.classList.toggle('active-chip', b.dataset.filter === filter);
+      });
+      loadGallery();
+    }
+
+    function toggleViewMode() {
+      isListView = !isListView;
+      mediaGrid.classList.toggle('list-view', isListView);
+      document.getElementById('viewModeBtn').textContent = isListView ? '▦ Izgara Görünümü' : '☰ Liste Görünümü';
+    }
+
+    function updateSelectionUI() {
+      selectedCountEl.textContent = selectedFiles.size;
+      bulkBar.classList.toggle('visible', selectedFiles.size > 0);
+    }
+
+    function toggleFileSelection(name, checked) {
+      if (checked) selectedFiles.add(name);
+      else selectedFiles.delete(name);
+      const card = document.querySelector(`[data-card="${CSS.escape(name)}"]`);
+      if (card) card.classList.toggle('selected', checked);
+      updateSelectionUI();
+    }
+
+    function toggleSelectAll() {
+      if (selectedFiles.size === galleryItems.length) {
+        selectedFiles.clear();
+      } else {
+        galleryItems.forEach(i => selectedFiles.add(i.name));
+      }
+      renderGallery();
+    }
+
+    async function loadGallery() {
+      const sort = document.getElementById('sortSelect').value;
+      try {
+        const res = await fetch(`/api/v1/camera/media?filter=${encodeURIComponent(currentFilter)}&sort=${encodeURIComponent(sort)}`);
+        const data = await res.json();
+        galleryItems = data.items || [];
+        document.getElementById('countTotal').textContent = data.counts?.total ?? 0;
+        document.getElementById('countPhotos').textContent = data.counts?.photos ?? 0;
+        document.getElementById('countVideos').textContent = data.counts?.videos ?? 0;
+        document.getElementById('trashBadge').textContent = data.counts?.trash ?? 0;
+        const validNames = new Set(galleryItems.map(i => i.name));
+        for (const s of Array.from(selectedFiles)) {
+          if (!validNames.has(s)) selectedFiles.delete(s);
+        }
+        renderGallery();
+      } catch (err) {
+        toast('Galeri yüklenemedi', 'error');
+      }
+    }
+
+    function renderGallery() {
+      if (galleryItems.length === 0) {
+        mediaGrid.innerHTML = '<div style="color:var(--text-sec);padding:20px;">Bu filtrede henüz medya yok.</div>';
+        updateSelectionUI();
+        return;
+      }
+      mediaGrid.innerHTML = galleryItems.map(item => {
+        const checked = selectedFiles.has(item.name);
+        const enc = encodeURIComponent(item.name);
+        const thumbHtml = item.kind === 'video'
+          ? `<video src="/captures/${enc}#t=0.1" muted preload="metadata"></video><div class="video-play-icon">▶</div><span class="media-type-badge">VİDEO</span>`
+          : `<img src="/api/v1/camera/thumb/${enc}" loading="lazy" alt="${item.name}" /><span class="media-type-badge">FOTO</span>`;
+        return `
+          <div class="media-card ${checked ? 'selected' : ''}" data-card="${item.name}">
+            <div class="media-thumb-wrap" onclick="openLightbox('${item.name}', '${item.kind}')">
+              <input type="checkbox" class="media-check" ${checked ? 'checked' : ''} onclick="event.stopPropagation(); toggleFileSelection('${item.name}', this.checked)" />
+              ${thumbHtml}
+            </div>
+            <div class="media-body">
+              <div class="media-name" title="${item.name}">${item.name}</div>
+              <div class="media-meta">
+                <span>${fmtSize(item.size_bytes)}</span>
+                <span>${fmtDate(item.modified_at)}</span>
+              </div>
+              <div class="media-actions">
+                <a class="btn sm" href="/captures/${enc}?download=1" download="${item.name}" style="flex:1;">⬇ İndir</a>
+                <button class="sm danger" onclick="askDelete(['${item.name}'])">🗑</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+      updateSelectionUI();
+    }
+
+    /* Lightbox */
+    function openLightbox(name, kind) {
+      const enc = encodeURIComponent(name);
+      const url = `/captures/${enc}`;
+      document.getElementById('lbTitle').textContent = name;
+      const dl = document.getElementById('lbDownload');
+      dl.href = url + '?download=1';
+      dl.download = name;
+      document.getElementById('lbDeleteBtn').onclick = () => { closeLightbox(); askDelete([name]); };
+
+      const content = document.getElementById('lbContent');
+      const zoomCtrl = document.getElementById('lbZoomControls');
+      lbZoom = 1.0;
+
+      if (kind === 'video') {
+        zoomCtrl.style.visibility = 'hidden';
+        content.innerHTML = `<video id="lbVideo" src="${url}" controls autoplay playsinline></video>`;
+      } else {
+        zoomCtrl.style.visibility = 'visible';
+        content.innerHTML = `<img id="lbImage" src="${url}" alt="${name}" />`;
+      }
+      document.getElementById('lightboxModal').classList.add('open');
+    }
+
+    function closeLightbox() {
+      const vid = document.getElementById('lbVideo');
+      if (vid) { vid.pause(); vid.removeAttribute('src'); vid.load(); }
+      document.getElementById('lbContent').innerHTML = '';
+      document.getElementById('lightboxModal').classList.remove('open');
+    }
+
+    function adjustLightboxZoom(delta) {
+      const imgEl = document.getElementById('lbImage');
+      if (!imgEl) return;
+      lbZoom = Math.min(3.0, Math.max(0.5, lbZoom + delta));
+      imgEl.style.transform = `scale(${lbZoom})`;
+    }
+
+    function resetLightboxZoom() {
+      lbZoom = 1.0;
+      const imgEl = document.getElementById('lbImage');
+      if (imgEl) imgEl.style.transform = 'scale(1)';
+    }
+
+    /* Delete & Trash */
+    function askDelete(names) {
+      if (!names || names.length === 0) return;
+      document.getElementById('confirmTitle').textContent = 'Çöp Kutusuna Taşı';
+      document.getElementById('confirmMessage').textContent = names.length === 1
+        ? `"${names[0]}" dosyası çöp kutusuna taşınacak. Onaylıyor musunuz?`
+        : `${names.length} adet dosya çöp kutusuna taşınacak. Onaylıyor musunuz?`;
+      const btn = document.getElementById('confirmActionBtn');
+      btn.textContent = 'Sil';
+      btn.onclick = async () => {
+        closeConfirmModal();
+        try {
+          const res = await fetch('/api/v1/camera/trash', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ files: names })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'Silme başarısız');
+          names.forEach(n => selectedFiles.delete(n));
+          toast(`${data.moved.length} dosya çöp kutusuna taşındı.`, 'success');
+          if (data.errors?.length) toast(`${data.errors.length} dosya taşınamadı.`, 'error');
+          await loadGallery();
+        } catch (err) {
+          toast(err.message, 'error');
+        }
+      };
+      document.getElementById('confirmModal').classList.add('open');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.remove('open');
+    }
+
+    async function openTrashModal() {
+      await loadTrash();
+      document.getElementById('trashModal').classList.add('open');
+    }
+
+    function closeTrashModal() {
+      document.getElementById('trashModal').classList.remove('open');
+    }
+
+    let trashItemsCache = [];
+    async function loadTrash() {
+      const res = await fetch('/api/v1/camera/trash');
+      const data = await res.json();
+      trashItemsCache = data.items || [];
+      document.getElementById('trashModalCount').textContent = trashItemsCache.length;
+      const list = document.getElementById('trashList');
+      if (trashItemsCache.length === 0) {
+        list.innerHTML = '<div style="color:var(--text-sec);padding:16px;text-align:center;">Çöp kutusu boş.</div>';
+        return;
+      }
+      list.innerHTML = trashItemsCache.map(item => `
+        <div class="trash-row">
+          <div>
+            <div style="font-size:13px;font-weight:600;">${item.name}</div>
+            <div style="font-size:11px;color:var(--text-sec);">${item.kind.toUpperCase()} • ${fmtSize(item.size_bytes)}</div>
+          </div>
+          <div class="capture-actions">
+            <button class="sm" onclick="restoreTrash(['${item.name}'])">↺ Geri Yükle</button>
+            <button class="sm danger" onclick="askPermanentDelete(['${item.name}'])">Kalıcı Sil</button>
+          </div>
+        </div>`).join('');
+    }
+
+    async function restoreTrash(names) {
+      const res = await fetch('/api/v1/camera/trash/restore', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ files: names })
+      });
+      const data = await res.json();
+      toast(`${data.restored.length} dosya geri yüklendi.`, 'success');
+      await loadTrash();
+      await loadGallery();
+    }
+
+    async function restoreAllTrash() {
+      if (trashItemsCache.length === 0) return;
+      await restoreTrash(trashItemsCache.map(i => i.name));
+    }
+
+    function askPermanentDelete(names) {
+      document.getElementById('confirmTitle').textContent = 'Kalıcı Silme Onayı';
+      document.getElementById('confirmMessage').textContent = names.length === 1
+        ? `"${names[0]}" kalıcı olarak silinecek ve geri alınamayacak. Devam edilsin mi?`
+        : `${names.length} dosya kalıcı olarak silinecek ve geri alınamayacak. Devam edilsin mi?`;
+      const btn = document.getElementById('confirmActionBtn');
+      btn.textContent = 'Kalıcı Sil';
+      btn.onclick = async () => {
+        closeConfirmModal();
+        const res = await fetch('/api/v1/camera/trash', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ files: names })
+        });
+        const data = await res.json();
+        toast(`${data.deleted.length} dosya kalıcı olarak silindi.`, 'success');
+        await loadTrash();
+        await loadGallery();
+      };
+      document.getElementById('confirmModal').classList.add('open');
+    }
+
+    function askPermanentDeleteAll() {
+      if (trashItemsCache.length === 0) return;
+      askPermanentDelete(trashItemsCache.map(i => i.name));
+    }
+
+    /* Batch ZIP Download */
+    async function downloadSelectedZip() {
+      const files = Array.from(selectedFiles);
+      if (files.length === 0) return;
+      toast('ZIP arşivi hazırlanıyor...');
+      try {
+        const res = await fetch('/api/v1/camera/download-zip', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ files })
+        });
+        if (!res.ok) throw new Error('ZIP oluşturulamadı');
+        const blob = await res.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'nexora_media_' + new Date().toISOString().slice(0,19).replace(/[:T]/g, '-') + '.zip';
+        a.click();
+        toast(`${files.length} dosya ZIP olarak indirildi.`, 'success');
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    }
+
+    pollStatus();
+    setInterval(pollStatus, 2000);
+    loadGallery();
+  </script>
+</body>
+</html>
