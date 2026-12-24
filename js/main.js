@@ -582,15 +582,7 @@
       ? `
         <section class="detail-block">
           <div class="integrity-box">
-            <div class="integrity-head">
-              <strong>🔒 ${esc(ui.detail.integrityTitle)}</strong>
-              <a href="downloads/zips/CHECKSUMS.sha256" download class="mono" style="font-size:12px;">${esc(ui.detail.integrityVerify)} ⬇</a>
-            </div>
-            <p class="integrity-owner">${esc(ui.detail.integrityOwner)}</p>
-            <div class="integrity-hash-row">
-              <code class="integrity-hash mono">SHA-256: ${esc(p.sha256)}</code>
-              <button type="button" class="btn btn-secondary btn-sm" id="copyShaBtn">${esc(ui.detail.copyBtn)}</button>
-            </div>
+            <p class="integrity-owner" style="margin:0;">${esc(ui.detail.integrityOwner)}</p>
           </div>
         </section>
       `
@@ -682,16 +674,6 @@
         setTimeout(() => (btn.textContent = ui.detail.copyBtn), 1400);
       });
     });
-
-    const copyShaBtn = document.getElementById("copyShaBtn");
-    if (copyShaBtn && p.sha256) {
-      copyShaBtn.addEventListener("click", () => {
-        navigator.clipboard?.writeText(p.sha256);
-        copyShaBtn.textContent = ui.detail.copiedBtn;
-        showToast(ui.detail.copiedBtn);
-        setTimeout(() => (copyShaBtn.textContent = ui.detail.copyBtn), 1400);
-      });
-    }
 
     if (p.files && p.files.length > 0) {
       const codeBody = document.getElementById("codeViewerBody");
