@@ -144,6 +144,12 @@
       action: { tr: "wifiway Detayına Git →", en: "Inspect wifiway →", hash: "#project/wifiway" },
     },
     {
+      keywords: ["santra", "hali saha", "halisaha", "rezervasyon", "php", "mysql", "futbol"],
+      tr: "SANTRA, PHP + MySQL + AJAX + PHPMailer ile geliştirilmiş 3 panelli (Müşteri, İşletme, Admin) halı saha rezervasyon platformudur. Özel canlı sitesi: https://ztcyber00.github.io/santra/",
+      en: "SANTRA is a 3-panel PHP + MySQL + AJAX football pitch booking platform. Live site: https://ztcyber00.github.io/santra/",
+      action: { tr: "SANTRA Detayına Git →", en: "Inspect SANTRA →", hash: "#project/santra" },
+    },
+    {
       keywords: ["wireshark", "pcap", "scapy", "trafik", "paket", "cic", "analiz", "ag analiz", "pyside", "flag"],
       tr: "Wireshark PCAP Analyzer, .pcap ağ kayıtlarını Scapy ile CICFlowMeter özelliklerine çevirip Scikit-learn Random Forest modeliyle saldırı tespiti ve paket içi flag/içerik taraması yapan PySide6 masaüstü uygulamasıdır.",
       en: "Wireshark PCAP Analyzer is a PySide6 desktop app that parses .pcap captures with Scapy into CICFlowMeter flow features for Random Forest attack detection and payload/flag scanning.",

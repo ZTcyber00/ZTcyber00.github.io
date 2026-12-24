@@ -278,6 +278,9 @@
   }
 
   function projectCardHtml(p, ui) {
+    const liveBtn = p.liveUrl
+      ? `<a href="${safeUrl(p.liveUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">🌐 ${esc(ui.projects.openLive)} ↗</a>`
+      : "";
     const zipBtn = p.zipUrl
       ? `<a href="${safeUrl(p.zipUrl)}" download class="btn btn-secondary btn-sm">⬇ ${esc(ui.projects.downloadZip)}</a>`
       : "";
@@ -299,6 +302,7 @@
         </div>
         <div class="project-actions">
           <a href="#project/${encodeURIComponent(p.id)}" class="btn btn-primary btn-sm">${esc(ui.projects.viewDetails)} →</a>
+          ${liveBtn}
           ${zipBtn}
           ${apkBtn}
           <a href="${safeUrl(p.repoUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm mono">${esc(ui.projects.openGithub)} ↗</a>
@@ -575,7 +579,8 @@
         <div class="detail-top-bar">
           <a href="#projects" class="btn btn-ghost btn-sm">${esc(ui.detail.backProjects)}</a>
           <div class="btn-row">
-            ${p.zipUrl ? `<a href="${safeUrl(p.zipUrl)}" download class="btn btn-primary btn-sm">⬇ ${esc(ui.detail.downloadZip)}</a>` : ""}
+            ${p.liveUrl ? `<a href="${safeUrl(p.liveUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">🌐 ${esc(ui.detail.openLive)} ↗</a>` : ""}
+            ${p.zipUrl ? `<a href="${safeUrl(p.zipUrl)}" download class="btn btn-secondary btn-sm">⬇ ${esc(ui.detail.downloadZip)}</a>` : ""}
             ${p.apkUrl ? `<a href="${safeUrl(p.apkUrl)}" download class="btn btn-secondary btn-sm">⬇ ${esc(ui.detail.downloadApk)}</a>` : ""}
             <a href="${safeUrl(p.repoUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm mono">${esc(ui.detail.openGithub)} ↗</a>
           </div>

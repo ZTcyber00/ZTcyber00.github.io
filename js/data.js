@@ -36,7 +36,7 @@ window.SITE_DATA = {
         featuredTitle: "Öne Çıkan Projeler",
         featuredAll: "Tüm Projeler →",
         stats: [
-          { value: "5", label: "Aktif Proje" },
+          { value: "6", label: "Aktif Proje" },
           { value: "3", label: "Siber Güvenlik Sertifikası" },
           { value: "Staj", label: "Bingöl Valiliği Bilgi İşlem" },
           { value: "2024–28", label: "Fırat Üniversitesi" },
@@ -45,7 +45,7 @@ window.SITE_DATA = {
         terminalLines: [
           { cmd: "whoami", out: "Taha Yasin Aksin (ZeroTrace) — Dijital Adli Bilişim Müh." },
           { cmd: "cat focus.txt", out: "Ağ Güvenliği · Adli Bilişim · Linux · Python · Scapy" },
-          { cmd: "ls ~/projects/", out: "wifiway/   wireshark-pcap-analyzer/   tasyc/   park-macera-studio/   MultiNetAttack/" },
+          { cmd: "ls ~/projects/", out: "wifiway/   wireshark-pcap-analyzer/   santra/   tasyc/   park-macera-studio/   MultiNetAttack/" },
         ],
       },
       about: {
@@ -101,6 +101,7 @@ window.SITE_DATA = {
         filterSystem: "Sistem & Mobil",
         filterGame: "3D & Oyun",
         viewDetails: "İncele",
+        openLive: "Canlı Site",
         downloadZip: "ZIP İndir",
         downloadApk: "APK İndir",
         openGithub: "GitHub",
@@ -116,6 +117,7 @@ window.SITE_DATA = {
         downloadFile: "Dosyayı İndir",
         downloadZip: "Projeyi İndir (.zip)",
         downloadApk: "Android APK İndir",
+        openLive: "Canlı Siteyi Aç",
         openGithub: "GitHub'da Aç",
         techTitle: "Kullanılan Teknolojiler ve Araçlar",
         screenshotsTitle: "Ekran Görüntüleri & Önizleme",
@@ -215,7 +217,7 @@ window.SITE_DATA = {
         featuredTitle: "Featured Projects",
         featuredAll: "All Projects →",
         stats: [
-          { value: "5", label: "Active Projects" },
+          { value: "6", label: "Active Projects" },
           { value: "3", label: "Cybersecurity Certs" },
           { value: "Intern", label: "Bingöl Gov. IT Dept." },
           { value: "2024–28", label: "Fırat University" },
@@ -224,7 +226,7 @@ window.SITE_DATA = {
         terminalLines: [
           { cmd: "whoami", out: "Taha Yasin Aksin (ZeroTrace) — Digital Forensics Eng." },
           { cmd: "cat focus.txt", out: "Network Security · Digital Forensics · Linux · Python · Scapy" },
-          { cmd: "ls ~/projects/", out: "wifiway/   wireshark-pcap-analyzer/   tasyc/   park-macera-studio/   MultiNetAttack/" },
+          { cmd: "ls ~/projects/", out: "wifiway/   wireshark-pcap-analyzer/   santra/   tasyc/   park-macera-studio/   MultiNetAttack/" },
         ],
       },
       about: {
@@ -280,6 +282,7 @@ window.SITE_DATA = {
         filterSystem: "System & Mobile",
         filterGame: "3D & Game",
         viewDetails: "Inspect",
+        openLive: "Live Site",
         downloadZip: "Download ZIP",
         downloadApk: "Download APK",
         openGithub: "GitHub",
@@ -295,6 +298,7 @@ window.SITE_DATA = {
         downloadFile: "Download File",
         downloadZip: "Download Project (.zip)",
         downloadApk: "Download Android APK",
+        openLive: "Open Live Site",
         openGithub: "Open on GitHub",
         techTitle: "Tech Stack & Tools",
         screenshotsTitle: "Screenshots & Preview",
@@ -544,6 +548,75 @@ window.SITE_DATA = {
         tr: "Yalnızca kendi izole laboratuvar ortamında yakalanmış veya analiz yetkisine sahip olduğunuz .pcap kayıtları üzerinde kullanılmalıdır.",
         en: "Use only on .pcap captures collected from authorized networks or isolated forensic lab environments.",
       },
+    },
+
+    {
+      id: "santra",
+      name: "SANTRA (Halı Saha Platformu)",
+      featured: true,
+      hidden: false,
+      category: "system",
+      status: "active",
+      language: "PHP / MySQL / AJAX",
+      license: "Personal",
+      updated: "2026-12",
+      repoUrl: "https://github.com/ZTcyber00/santra",
+      liveUrl: "https://ztcyber00.github.io/santra/",
+      zipUrl: "downloads/zips/santra-source-preview.zip",
+      apkUrl: null,
+      files: [
+        { name: "index.php", path: "downloads/repos/santra/index.php", size: "27.8 KB" },
+        { name: "sahalar.php", path: "downloads/repos/santra/sahalar.php", size: "28.5 KB" },
+        { name: "odeme.php", path: "downloads/repos/santra/odeme.php", size: "19.6 KB" },
+        { name: "isletme_panel.php", path: "downloads/repos/santra/isletme_panel.php", size: "27.3 KB" },
+        { name: "admin.php", path: "downloads/repos/santra/admin.php", size: "48.6 KB" },
+      ],
+      tags: ["PHP", "MySQL", "AJAX", "PHPMailer", "3 Panel"],
+      summary: {
+        tr: "İl/ilçe bazlı canlı halı saha arama, saat seçimi, ödeme akışı, oyuncu profili, işletme ve yönetici panelli uçtan uca rezervasyon platformu.",
+        en: "End-to-end PHP + MySQL turf pitch booking platform with AJAX slot filtering, checkout, player profiles, facility owner panel, and admin control.",
+      },
+      purpose: {
+        tr: "Halı saha rezervasyon süreçlerini dijitalleştirmek için geliştirilen 3 rollü (Müşteri, İşletme Sahibi, Yönetici) web uygulaması. Kendi özel canlı tanıtım ve interaktif rezervasyon demo sitesine yukarıdaki 'Canlı Siteyi Aç' butonundan ulaşılabilir.",
+        en: "A 3-role web application (Customer, Facility Owner, Admin) digitizing football pitch reservations. Visit its dedicated interactive showcase & booking simulator via the 'Open Live Site' button above.",
+      },
+      features: {
+        tr: [
+          "İl → İlçe → Saha → Saat AJAX canlı filtreleme ve rezervasyon akışı",
+          "3 ayrı rol paneli: Müşteri (profil, favoriler, geçmiş maçlar), İşletme Paneli ve Yönetici (Admin) Paneli",
+          "PHPMailer ile e-posta doğrulama ve şifre sıfırlama sistemi",
+          "Özel canlı tanıtım & rezervasyon simülatörü sitesi: https://ztcyber00.github.io/santra/",
+        ],
+        en: [
+          "City → District → Pitch → Slot AJAX filtering and booking workflow",
+          "3 dedicated dashboards: Customer (profile, favorites, match history), Business Owner, and Admin",
+          "PHPMailer SMTP email verification and password recovery",
+          "Dedicated live showcase & booking demo site: https://ztcyber00.github.io/santra/",
+        ],
+      },
+      tech: ["PHP 8", "MySQL / PDO", "AJAX / JavaScript", "PHPMailer", "HTML5 & CSS3"],
+      requirements: {
+        tr: "Yerel PHP + MySQL ortamı (XAMPP / Laragon) veya canlı önizleme için herhangi bir tarayıcı.",
+        en: "Local PHP + MySQL stack (XAMPP / Laragon), or any browser for the live interactive demo.",
+      },
+      steps: [
+        {
+          title: { tr: "1. Canlı Demo Sitesini Aç", en: "1. Open the Live Demo Site" },
+          cmd: "https://ztcyber00.github.io/santra/",
+        },
+        {
+          title: { tr: "2. Yerel XAMPP üzerinde çalıştırma", en: "2. Run locally on XAMPP" },
+          cmd: "# Proje klasörünü C:\\xampp\\htdocs\\santra içine kopyala\n# Apache & MySQL'i başlat -> http://localhost/santra/index.php",
+        },
+      ],
+      screenshots: [
+        {
+          caption: { tr: "SANTRA — Halı Saha Vitrini Önizlemesi", en: "SANTRA — Football Pitch Showcase" },
+          src: "assets/screenshots/santra-pitch.jpg",
+          placeholderCode: "",
+        },
+      ],
+      disclaimer: null,
     },
 
     {
