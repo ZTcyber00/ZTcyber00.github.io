@@ -2085,3 +2085,227 @@ a:hover {
     text-align: center;
   }
 }
+
+/* ===== Boot Screen (First Visit Only, 0.8s) ===== */
+.boot-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #06080d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  transition: opacity 0.35s var(--ease), visibility 0.35s ease;
+}
+
+.boot-overlay.done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.boot-box {
+  width: min(380px, 100%);
+  padding: 22px 24px;
+  border-radius: 12px;
+  border: 1px solid var(--accent-border);
+  background: rgba(11, 16, 26, 0.95);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 32px rgba(16, 185, 129, 0.16);
+  font-size: 12.5px;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.boot-line {
+  color: #a7f3d0;
+}
+
+.boot-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin: 6px 0 2px;
+}
+
+.boot-bar-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), var(--cyan));
+  animation: bootFill 0.72s var(--ease) forwards;
+}
+
+@keyframes bootFill {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+.boot-ready {
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  color: var(--cyan);
+}
+
+/* ===== Interactive Home Terminal ===== */
+.term-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+}
+
+.term-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12.8px;
+  caret-color: var(--accent);
+}
+
+.term-input::placeholder {
+  color: var(--text-dim);
+}
+
+.term-history {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.term-hint {
+  font-size: 11px;
+  color: var(--text-dim);
+  padding: 6px 14px;
+  border-top: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.015);
+}
+
+/* ===== Project Card Top Visual Strip ===== */
+.project-banner {
+  position: relative;
+  height: 54px;
+  margin: -22px -22px 16px -22px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.project-banner.cat-security {
+  background: linear-gradient(120deg, rgba(16, 185, 129, 0.16), rgba(8, 12, 19, 0.75) 68%),
+    repeating-linear-gradient(90deg, rgba(16, 185, 129, 0.08) 0 1px, transparent 1px 16px);
+  color: #6ee7b7;
+}
+
+.project-banner.cat-system {
+  background: linear-gradient(120deg, rgba(56, 189, 248, 0.16), rgba(8, 12, 19, 0.75) 68%),
+    repeating-linear-gradient(90deg, rgba(56, 189, 248, 0.08) 0 1px, transparent 1px 16px);
+  color: #7dd3fc;
+}
+
+.project-banner.cat-game {
+  background: linear-gradient(120deg, rgba(16, 185, 129, 0.18), rgba(56, 189, 248, 0.14), rgba(8, 12, 19, 0.8));
+  background-size: cover;
+  background-position: center;
+  color: #e2e8f0;
+}
+
+.project-banner-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 1;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+.project-banner-lang {
+  z-index: 1;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(7, 9, 14, 0.72);
+  border: 1px solid var(--border-strong);
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 780px) {
+  .project-banner {
+    margin: -16px -16px 14px -16px;
+    height: 46px;
+    padding: 0 14px;
+  }
+}
+
+/* ===== Code Viewer Line Numbers & Syntax Highlighting ===== */
+.code-viewer-body {
+  padding: 12px 0;
+}
+
+.code-line {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  padding: 0 14px 0 0;
+}
+
+.code-line:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ln {
+  user-select: none;
+  text-align: right;
+  padding-right: 12px;
+  color: #4b5568;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  margin-right: 12px;
+}
+
+.lc {
+  white-space: pre;
+}
+
+.tok-kw { color: #38bdf8; font-weight: 500; }
+.tok-str { color: #34d399; }
+.tok-com { color: #64748b; font-style: italic; }
+.tok-num { color: #fbbf24; }
+.tok-fn { color: #a78bfa; }
+
+/* ===== Custom 404 Page ===== */
+.error-stage {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.error-card {
+  max-width: 540px;
+  width: 100%;
+  text-align: center;
+  padding: 32px 26px;
+}
+
+.error-code {
+  margin: 4px 0 10px;
+  font-size: clamp(3.2rem, 9vw, 4.8rem);
+  line-height: 1;
+  color: var(--accent);
+  text-shadow: 0 0 28px rgba(16, 185, 129, 0.35);
+}

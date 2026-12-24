@@ -16,6 +16,17 @@
   const sidebarBackdrop = document.getElementById("sidebarBackdrop");
   const toastEl = document.getElementById("toast");
   const cursorGlow = document.getElementById("cursorGlow");
+  const bootOverlay = document.getElementById("bootOverlay");
+
+  // Short 0.8s first-visit boot screen (once per session)
+  if (bootOverlay) {
+    if (sessionStorage.getItem("zt_booted") === "1") {
+      bootOverlay.classList.add("done");
+    } else {
+      sessionStorage.setItem("zt_booted", "1");
+      setTimeout(() => bootOverlay.classList.add("done"), 820);
+    }
+  }
 
   function getVisibleProjects() {
     return DATA.projects.filter((p) => !p.hidden);
@@ -210,6 +221,27 @@
     return `<span class="status-pill active">${ui.projects.statusActive}</span>`;
   }
 
+  function projectBannerHtml(p) {
+    const cat = p.category || "security";
+    const meta = {
+      security: { label: "SEC // NET", icon: "◈" },
+      system: { label: "SYS // BRIDGE", icon: "⬡" },
+      game: { label: "3D // STUDIO", icon: "◆" },
+    }[cat] || { label: "MODULE", icon: "◈" };
+
+    const extraStyle =
+      p.id === "park-macera-studio"
+        ? ` style="background-image:linear-gradient(120deg,rgba(7,9,14,0.72),rgba(7,9,14,0.88)),url('assets/screenshots/park-game-menu.jpg');"`
+        : "";
+
+    return `
+      <div class="project-banner cat-${esc(cat)}"${extraStyle}>
+        <span class="project-banner-left"><span>${meta.icon}</span><span>${meta.label}</span></span>
+        <span class="project-banner-lang">${esc(p.language)}</span>
+      </div>
+    `;
+  }
+
   function projectCardHtml(p, ui) {
     const zipBtn = p.zipUrl
       ? `<a href="${safeUrl(p.zipUrl)}" download class="btn btn-secondary btn-sm">⬇ ${esc(ui.projects.downloadZip)}</a>`
@@ -220,6 +252,7 @@
     return `
       <article class="card project-card">
         <div>
+          ${projectBannerHtml(p)}
           <div class="project-top">
             <h3 class="project-name">${esc(p.name)}</h3>
             ${statusBadge(p.status, ui)}
@@ -237,6 +270,41 @@
         </div>
       </article>
     `;
+  }
+
+  function highlightLine(rawLine, ext) {
+    const line = esc(rawLine);
+    if (ext === "md" || ext === "txt") {
+      if (/^#{1,6}\s/.test(rawLine)) return `<span class="tok-kw">${line}</span>`;
+      return line;
+    }
+    const tokenRe =
+      /(#.*$|\/\/.*$|&quot;(?:\\.|[^&]|&(?!quot;))*&quot;|&#39;(?:\\.|[^&]|&(?!#39;))*&#39;|\b(?:def|class|import|from|return|if|elif|else|for|while|try|except|with|as|async|await|const|let|var|function|export|default|new|true|false|null|None|True|False|echo|set|if|exist)\b|\b\d+(?:\.\d+)?\b)/g;
+
+    return line.replace(tokenRe, (m) => {
+      if (m.startsWith("#") || m.startsWith("//")) return `<span class="tok-com">${m}</span>`;
+      if (m.startsWith("&quot;") || m.startsWith("&#39;")) return `<span class="tok-str">${m}</span>`;
+      if (/^\d/.test(m)) return `<span class="tok-num">${m}</span>`;
+      return `<span class="tok-kw">${m}</span>`;
+    });
+  }
+
+  function renderCodeWithLines(container, text, filename) {
+    const ext = (filename.split(".").pop() || "").toLowerCase();
+    const lines = text.split(/\r?\n/);
+    const maxLines = 1500;
+    const shown = lines.slice(0, maxLines);
+    const html = shown
+      .map(
+        (ln, i) =>
+          `<div class="code-line"><span class="ln">${i + 1}</span><span class="lc">${highlightLine(ln, ext)}</span></div>`
+      )
+      .join("");
+    const suffix =
+      lines.length > maxLines
+        ? `<div class="code-line"><span class="ln">…</span><span class="lc"><span class="tok-com">// +${lines.length - maxLines} more lines (download file for full view)</span></span></div>`
+        : "";
+    container.innerHTML = html + suffix;
   }
 
   // PAGE 1: HOME
@@ -257,7 +325,7 @@
             </div>
           </div>
 
-          <div class="terminal-card">
+          <div class="terminal-card" id="homeTerminal">
             <div class="terminal-bar">
               <span class="dot dot-r"></span>
               <span class="dot dot-y"></span>
@@ -265,18 +333,31 @@
               <span class="terminal-title mono">${esc(ui.home.terminalTitle)}</span>
             </div>
             <div class="terminal-body">
-              ${ui.home.terminalLines
-                .map(
-                  (line) => `
-                <div>
-                  <div class="term-cmd">$ ${esc(line.cmd)}</div>
-                  <div class="term-out">${esc(line.out)}</div>
-                </div>
-              `
-                )
-                .join("")}
-              <div class="term-cmd">$ <span class="blink-cursor"></span></div>
+              <div class="term-history" id="termHistory">
+                ${ui.home.terminalLines
+                  .map(
+                    (line) => `
+                  <div>
+                    <div class="term-cmd">$ ${esc(line.cmd)}</div>
+                    <div class="term-out">${esc(line.out)}</div>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+              <form class="term-input-row" id="termForm" autocomplete="off">
+                <span>$</span>
+                <input
+                  type="text"
+                  id="termInput"
+                  class="term-input"
+                  maxlength="80"
+                  placeholder="${currentLang === "tr" ? "komut yaz: help, ls, open wifiway..." : "type command: help, ls, open wifiway..."}"
+                  aria-label="Interactive terminal command"
+                />
+              </form>
             </div>
+            <div class="term-hint mono">${currentLang === "tr" ? "İnteraktif terminal · 'help' yazarak komutları gör" : "Interactive terminal · type 'help' for commands"}</div>
           </div>
         </section>
 
@@ -564,7 +645,7 @@
           })
           .then((txt) => {
             currentFileText = txt;
-            codeBody.textContent = txt;
+            renderCodeWithLines(codeBody, txt, f.name);
           })
           .catch(() => {
             currentFileText = "";
@@ -759,6 +840,151 @@
     `;
   }
 
+  function bindInteractiveTerminal() {
+    const termBox = document.getElementById("homeTerminal");
+    const termForm = document.getElementById("termForm");
+    const termInput = document.getElementById("termInput");
+    const termHistory = document.getElementById("termHistory");
+    if (!termBox || !termForm || !termInput || !termHistory) return;
+
+    const cmdLog = [];
+    let logIdx = -1;
+
+    termBox.addEventListener("click", () => termInput.focus());
+
+    function appendEntry(cmd, out) {
+      const wrap = document.createElement("div");
+      const c = document.createElement("div");
+      c.className = "term-cmd";
+      c.textContent = "$ " + cmd;
+      wrap.appendChild(c);
+
+      if (out) {
+        const o = document.createElement("div");
+        o.className = "term-out";
+        o.style.whiteSpace = "pre-line";
+        o.textContent = out;
+        wrap.appendChild(o);
+      }
+
+      termHistory.appendChild(wrap);
+      termHistory.scrollTop = termHistory.scrollHeight;
+    }
+
+    function goHash(h) {
+      if (window.location.hash !== h) history.pushState(null, "", h);
+      renderCurrentPage();
+    }
+
+    termInput.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp" && cmdLog.length > 0) {
+        e.preventDefault();
+        logIdx = logIdx === -1 ? cmdLog.length - 1 : Math.max(0, logIdx - 1);
+        termInput.value = cmdLog[logIdx];
+      } else if (e.key === "ArrowDown" && cmdLog.length > 0) {
+        e.preventDefault();
+        if (logIdx === -1) return;
+        logIdx++;
+        if (logIdx >= cmdLog.length) {
+          logIdx = -1;
+          termInput.value = "";
+        } else {
+          termInput.value = cmdLog[logIdx];
+        }
+      }
+    });
+
+    termForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const raw = termInput.value.trim();
+      termInput.value = "";
+      if (!raw) return;
+
+      cmdLog.push(raw);
+      logIdx = -1;
+
+      const lower = raw.toLowerCase();
+      const tr = currentLang === "tr";
+
+      if (lower === "clear" || lower === "cls") {
+        termHistory.innerHTML = "";
+        return;
+      }
+
+      if (lower === "help") {
+        appendEntry(
+          raw,
+          tr
+            ? "Komutlar: help, whoami, ls, cat focus.txt, open <proje>, projects, certs, about, contact, lang, clear"
+            : "Commands: help, whoami, ls, cat focus.txt, open <project>, projects, certs, about, contact, lang, clear"
+        );
+        return;
+      }
+
+      if (lower === "whoami") {
+        appendEntry(raw, "Taha Yasin Aksin (ZeroTrace / @ZTcyber00) — Fırat Üni. Dijital Adli Bilişim Müh.");
+        return;
+      }
+
+      if (lower === "ls" || lower === "ls ~/projects/" || lower === "ls projects") {
+        appendEntry(raw, getVisibleProjects().map((p) => p.id + "/").join("   "));
+        return;
+      }
+
+      if (lower === "cat focus.txt") {
+        appendEntry(raw, "Network Security · Digital Forensics · Linux · Python · FastAPI · Three.js");
+        return;
+      }
+
+      if (lower === "projects" || lower === "projeler") {
+        goHash("#projects");
+        return;
+      }
+
+      if (lower === "certs" || lower === "sertifikalar") {
+        goHash("#certificates");
+        return;
+      }
+
+      if (lower === "about" || lower === "hakkinda" || lower === "contact" || lower === "iletisim") {
+        goHash("#about");
+        return;
+      }
+
+      if (lower === "lang") {
+        currentLang = currentLang === "tr" ? "en" : "tr";
+        localStorage.setItem("zt_lang", currentLang);
+        renderCurrentPage();
+        return;
+      }
+
+      if (lower.startsWith("open ")) {
+        const target = lower.slice(5).trim();
+        const found = getVisibleProjects().find(
+          (p) => p.id.toLowerCase() === target || p.name.toLowerCase().includes(target)
+        );
+        if (found) {
+          goHash("#project/" + encodeURIComponent(found.id));
+          return;
+        }
+        appendEntry(
+          raw,
+          tr
+            ? `Proje bulunamadı: '${target}'. Mevcutlar: wifiway, tasyc, park-macera-studio, multinetattack`
+            : `Project not found: '${target}'. Available: wifiway, tasyc, park-macera-studio, multinetattack`
+        );
+        return;
+      }
+
+      appendEntry(
+        raw,
+        tr
+          ? `Komut tanınmadı: '${raw}'. Kullanılabilir komutlar için 'help' yaz.`
+          : `Command not found: '${raw}'. Type 'help' for available commands.`
+      );
+    });
+  }
+
   function renderCurrentPage() {
     currentRoute = parseHash();
     const ui = DATA.ui[currentLang];
@@ -766,6 +992,7 @@
 
     if (currentRoute.page === "home") {
       viewport.innerHTML = renderHome(ui);
+      bindInteractiveTerminal();
     } else if (currentRoute.page === "projects") {
       viewport.innerHTML = renderProjects(ui);
       viewport.querySelectorAll(".filter-btn").forEach((btn) => {

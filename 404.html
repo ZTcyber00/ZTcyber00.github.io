@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090e" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://avatars.githubusercontent.com data:; base-uri 'self'; object-src 'none';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>404 // Sayfa Bulunamadı — ZeroTrace</title>
+  <link rel="icon" type="image/png" href="https://avatars.githubusercontent.com/u/159052583?v=4" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=17" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <main class="error-stage">
+    <div class="card error-card">
+      <div class="eyebrow"><span class="pulse-dot"></span> ERR_404 // ROUTE_NOT_FOUND</div>
+      <h1 class="error-code mono">404</h1>
+      <p class="page-subtitle" style="margin:0 auto 22px;">
+        Aradığın sayfa veya dosya yolu bulunamadı. Ana sayfaya dönüp projeleri inceleyebilirsin.
+      </p>
+      <div class="terminal-card" style="text-align:left;margin-bottom:22px;">
+        <div class="terminal-bar">
+          <span class="dot dot-r"></span>
+          <span class="dot dot-y"></span>
+          <span class="dot dot-g"></span>
+          <span class="terminal-title mono">zerotrace@kali:~</span>
+        </div>
+        <div class="terminal-body">
+          <div class="term-cmd">$ trace --target requested_route</div>
+          <div class="term-out">[!] HTTP 404: No matching artifact or route found.</div>
+          <div class="term-out">[+] Fallback ready -> https://ztcyber00.github.io/#home</div>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:center;">
+        <a href="index.html#home" class="btn btn-primary">← Anasayfaya Dön</a>
+        <a href="index.html#projects" class="btn btn-secondary">Projelerim</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

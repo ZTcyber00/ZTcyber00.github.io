@@ -6,15 +6,34 @@
   <meta name="theme-color" content="#07090e" />
   <title>Taha Yasin Aksin (ZeroTrace) — ztcyber00.github.io</title>
   <meta name="description" content="Taha Yasin Aksin (ZeroTrace / ZTcyber00) — Dijital Adli Bilişim Mühendisliği öğrencisi, Linux & ağ güvenliği projeleri." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ztcyber00.github.io/" />
+  <meta property="og:title" content="Taha Yasin Aksin (ZeroTrace) — Portfolio & CV" />
+  <meta property="og:description" content="Fırat Üniversitesi Dijital Adli Bilişim Mühendisliği öğrencisi. Linux ağ güvenliği araçları, PC–Android sistemleri ve 3D uygulamalar." />
+  <meta property="og:image" content="https://ztcyber00.github.io/assets/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Taha Yasin Aksin (ZeroTrace) — Portfolio & CV" />
+  <meta name="twitter:description" content="Dijital Adli Bilişim Mühendisliği · Linux, Ağ Güvenliği & Projeler (wifiway, Tasyc, Park Macera Studio, MultiNetAttack)" />
+  <meta name="twitter:image" content="https://ztcyber00.github.io/assets/og-card.png" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://avatars.githubusercontent.com data:; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none';" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <link rel="icon" type="image/png" href="https://avatars.githubusercontent.com/u/159052583?v=4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=16" />
+  <link rel="stylesheet" href="css/style.css?v=17" />
 </head>
 <body>
+  <!-- Short First-Visit Boot Screen (0.8s) -->
+  <div class="boot-overlay" id="bootOverlay" aria-hidden="true">
+    <div class="boot-box mono">
+      <div class="boot-line">[OK] ZEROTRACE // DIGITAL FORENSICS</div>
+      <div class="boot-line">[OK] LOADING PROJECTS &amp; MODULES...</div>
+      <div class="boot-bar"><span class="boot-bar-fill"></span></div>
+      <div class="boot-ready">SYSTEM READY</div>
+    </div>
+  </div>
+
   <canvas id="cyberCanvas" class="cyber-canvas" aria-hidden="true"></canvas>
   <div class="bg-grid" aria-hidden="true"></div>
   <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
@@ -171,8 +190,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/data.js?v=16"></script>
-  <script src="js/main.js?v=16"></script>
-  <script src="js/cyber-assistant.js?v=16"></script>
+  <script src="js/data.js?v=17"></script>
+  <script src="js/main.js?v=17"></script>
+  <script src="js/cyber-assistant.js?v=17"></script>
 </body>
 </html>
