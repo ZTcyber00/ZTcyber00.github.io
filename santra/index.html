@@ -142,10 +142,11 @@
         });
 
         // Live stats
-        document.getElementById("statSahalar").textContent = st.sahalar.length;
-        document.getElementById("statUsers").textContent = st.kullanicilar.length;
-        document.getElementById("statRez").textContent = st.rezervasyonlar.length;
-        document.getElementById("statSehir").textContent = st.iller.length;
+        const setStat = (id, val) => { const el = document.getElementById(id); if (el) { el.setAttribute("data-target", val); el.textContent = val; } };
+        setStat("statSahalar", st.sahalar.length);
+        setStat("statUsers", st.kullanicilar.length);
+        setStat("statRez", st.rezervasyonlar.length);
+        setStat("statSehir", st.iller.length);
 
         // Testimonials
         const tg = document.getElementById("testimonialGrid");

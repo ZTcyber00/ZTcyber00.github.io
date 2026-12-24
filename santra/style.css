@@ -142,3 +142,122 @@ label, h1, h2, h3, h4, h5, h6, span, p, .form-label { color: #ffffff !important;
 .dropdown-item:hover { background-color: var(--accent-green) !important; color: white !important; }
 .btn-close { filter: invert(1); } /* Çarpı işaretini beyaz yap */
 .btn-success { background-color: var(--accent-green) !important; border:none; color: white !important; font-weight: bold; }
+
+/* ===== Shared Navbar, Side-Navbar & Dark Contrast Fixes Across All Pages ===== */
+.navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navbar-brand-logo {
+  height: 46px !important;
+  width: 46px !important;
+  object-fit: cover;
+  border-radius: 50%;
+  transition: transform 0.3s ease;
+}
+
+.navbar-brand-logo:hover {
+  transform: scale(1.08);
+}
+
+.side-navbar {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 20px;
+  transform: translateY(-50%);
+  z-index: 1050;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(15, 18, 22, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(40, 167, 69, 0.45);
+  border-radius: 18px;
+  padding: 14px 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  min-width: 145px;
+}
+
+@media (min-width: 992px) {
+  .side-navbar {
+    display: flex;
+  }
+}
+
+.menu-divider-toggle {
+  width: 46px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  margin-bottom: 10px;
+  cursor: grab;
+  transition: background 0.2s ease, width 0.2s ease;
+}
+
+.menu-divider-toggle:hover {
+  background: #28a745;
+  width: 58px;
+}
+
+.side-nav-links-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  transition: max-height 0.3s ease, opacity 0.25s ease;
+  overflow: hidden;
+  max-height: 400px;
+}
+
+.side-navbar.closed .side-nav-links-wrapper {
+  max-height: 0;
+  opacity: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.side-navbar.closed {
+  padding: 10px 12px;
+  min-width: 72px;
+}
+
+.side-nav-link {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: #cbd5e1 !important;
+  text-decoration: none !important;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.side-nav-link:hover,
+.side-nav-link.active {
+  background: rgba(40, 167, 69, 0.2);
+  color: #4ade80 !important;
+}
+
+/* Fix dark-card text contrast */
+.card.bg-dark,
+.card.bg-dark strong,
+.card.bg-dark span,
+.card.bg-dark label {
+  color: #f1f5f9;
+}
+
+.card.bg-dark .text-muted {
+  color: #94a3b8 !important;
+}
+
+.card.bg-dark .text-success {
+  color: #4ade80 !important;
+}
+
+.animate-fade-in {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
