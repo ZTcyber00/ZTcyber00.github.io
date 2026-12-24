@@ -36,7 +36,7 @@ window.SITE_DATA = {
         featuredTitle: "Öne Çıkan Projeler",
         featuredAll: "Tüm Projeler →",
         stats: [
-          { value: "4", label: "Aktif Proje" },
+          { value: "5", label: "Aktif Proje" },
           { value: "3", label: "Siber Güvenlik Sertifikası" },
           { value: "Staj", label: "Bingöl Valiliği Bilgi İşlem" },
           { value: "2024–28", label: "Fırat Üniversitesi" },
@@ -44,8 +44,8 @@ window.SITE_DATA = {
         terminalTitle: "zerotrace@kali:~",
         terminalLines: [
           { cmd: "whoami", out: "Taha Yasin Aksin (ZeroTrace) — Dijital Adli Bilişim Müh." },
-          { cmd: "cat focus.txt", out: "Ağ Güvenliği · Linux · Python · FastAPI · Three.js" },
-          { cmd: "ls ~/projects/", out: "wifiway/   MultiNetAttack/   tasyc/   park-macera-studio/" },
+          { cmd: "cat focus.txt", out: "Ağ Güvenliği · Adli Bilişim · Linux · Python · Scapy" },
+          { cmd: "ls ~/projects/", out: "wifiway/   wireshark-pcap-analyzer/   tasyc/   park-macera-studio/   MultiNetAttack/" },
         ],
       },
       about: {
@@ -215,7 +215,7 @@ window.SITE_DATA = {
         featuredTitle: "Featured Projects",
         featuredAll: "All Projects →",
         stats: [
-          { value: "4", label: "Active Projects" },
+          { value: "5", label: "Active Projects" },
           { value: "3", label: "Cybersecurity Certs" },
           { value: "Intern", label: "Bingöl Gov. IT Dept." },
           { value: "2024–28", label: "Fırat University" },
@@ -223,8 +223,8 @@ window.SITE_DATA = {
         terminalTitle: "zerotrace@kali:~",
         terminalLines: [
           { cmd: "whoami", out: "Taha Yasin Aksin (ZeroTrace) — Digital Forensics Eng." },
-          { cmd: "cat focus.txt", out: "Network Security · Linux · Python · FastAPI · Three.js" },
-          { cmd: "ls ~/projects/", out: "wifiway/   MultiNetAttack/   tasyc/   park-macera-studio/" },
+          { cmd: "cat focus.txt", out: "Network Security · Digital Forensics · Linux · Python · Scapy" },
+          { cmd: "ls ~/projects/", out: "wifiway/   wireshark-pcap-analyzer/   tasyc/   park-macera-studio/   MultiNetAttack/" },
         ],
       },
       about: {
@@ -466,6 +466,83 @@ window.SITE_DATA = {
       disclaimer: {
         tr: "Bu araç yalnızca eğitim amaçlıdır ve sadece yazılı izne sahip olduğunuz kendi test/laboratuvar ağlarınızda kullanılmalıdır.",
         en: "This tool is intended strictly for educational purposes and authorized laboratory environments with explicit permission.",
+      },
+    },
+
+    {
+      id: "wireshark-pcap-analyzer",
+      name: "Wireshark PCAP Analyzer",
+      featured: true,
+      hidden: false,
+      category: "security",
+      status: "active",
+      language: "Python / Scapy / PySide6",
+      license: "Personal",
+      updated: "2026-12",
+      repoUrl: "https://github.com/ZTcyber00",
+      zipUrl: "downloads/zips/wireshark-pcap-analyzer.zip",
+      apkUrl: null,
+      files: [
+        { name: "app.py", path: "downloads/repos/wireshark-analyzer/app.py", size: "9.8 KB" },
+        { name: "analyzer.py", path: "downloads/repos/wireshark-analyzer/analyzer.py", size: "8.1 KB" },
+        { name: "content_scanner.py", path: "downloads/repos/wireshark-analyzer/content_scanner.py", size: "3.2 KB" },
+        { name: "network_attacks.py", path: "downloads/repos/wireshark-analyzer/network_attacks.py", size: "2.1 KB" },
+        { name: "requirements_app.txt", path: "downloads/repos/wireshark-analyzer/requirements_app.txt", size: "90 B" },
+      ],
+      tags: ["Python 3", "Wireshark / PCAP", "Scapy", "Scikit-learn", "PySide6"],
+      summary: {
+        tr: "Wireshark (.pcap) ağ kayıtlarını Scapy ile akışlara ayırıp CIC-IDS makine öğrenmesi modeli, saldırı tespiti ve içerik/flag taramasıyla analiz eden masaüstü uygulaması.",
+        en: "Desktop PCAP analyzer that parses Wireshark captures with Scapy into CICFlowMeter features for ML attack detection, signature checks, and payload/flag scanning.",
+      },
+      purpose: {
+        tr: "Wireshark ile yakalanan .pcap ağ trafiği dosyalarını manuel paket paket incelemek yerine; otomatik çift yönlü akış (flow) özellik çıkarımı, CIC-IDS Random Forest sınıflandırması, ağ saldırı imzaları ve paket içi gizli veri/CTF flag taramasını tek bir masaüstü arayüzünde birleştirmek için geliştirildi.",
+        en: "Built to automate forensic inspection of Wireshark .pcap files by combining bidirectional CICFlowMeter feature extraction, CIC-IDS Random Forest anomaly classification, network attack detection, and payload/CTF flag scanning in one PySide6 desktop app.",
+      },
+      features: {
+        tr: [
+          "PySide6 (Qt) tabanlı çok sekmeli masaüstü arayüzü ve arka plan iş parçacığı (QThread) desteği",
+          "Scapy ile .pcap dosyalarından 27 adet CICFlowMeter uyumlu çift yönlü akış özelliği çıkarımı",
+          "Scikit-learn Random Forest (CIC-IDS) modeliyle zararlı trafik sınıflandırması (analyzer.py)",
+          "Paket yüklerinde (payload) hassas veri ve CTF flag arayan içerik tarayıcı (content_scanner.py)",
+          "Ağ seviyesi saldırı desenlerini tespit eden modül (network_attacks.py) ve örnek test_attacks_and_flags.pcap dosyası",
+        ],
+        en: [
+          "PySide6 (Qt) multi-tab desktop GUI with non-blocking QThread analysis workers",
+          "Extracts 27 CICFlowMeter-compatible bidirectional flow features from .pcap files via Scapy",
+          "Scikit-learn Random Forest (CIC-IDS) malicious traffic classification (analyzer.py)",
+          "Payload content & CTF flag scanner across captured packets (content_scanner.py)",
+          "Network-level attack pattern detector (network_attacks.py) with included sample test_attacks_and_flags.pcap",
+        ],
+      },
+      tech: ["Python 3", "Scapy 2.5", "PySide6 (Qt)", "Pandas & NumPy", "Scikit-learn (Random Forest)", "Joblib", "Wireshark / PCAP"],
+      requirements: {
+        tr: "Python 3.10+, pip bağımlılıkları (requirements_app.txt) ve isteğe bağlı eğitilmiş CIC-IDS .pkl model dosyası.",
+        en: "Python 3.10+, pip dependencies (requirements_app.txt), and optional trained CIC-IDS .pkl model file.",
+      },
+      steps: [
+        {
+          title: { tr: "1. Paketi indir ve bağımlılıkları kur", en: "1. Extract the ZIP package and install dependencies" },
+          cmd: "pip install -r requirements_app.txt",
+        },
+        {
+          title: { tr: "2. Masaüstü arayüzünü başlat", en: "2. Launch the desktop GUI" },
+          cmd: "python app.py",
+        },
+        {
+          title: { tr: "Alternatif: Komut satırından örnek PCAP analiz et", en: "Alternative: Run CLI analysis on sample PCAP" },
+          cmd: "python analyzer.py test_attacks_and_flags.pcap",
+        },
+      ],
+      screenshots: [
+        {
+          caption: { tr: "PCAP Akış & Saldırı Analizi Çıktısı (ekran görüntüsü eklenecek)", en: "PCAP Flow & Attack Analysis Output (screenshot placeholder)" },
+          src: "",
+          placeholderCode: "$ python analyzer.py test_attacks_and_flags.pcap\n[*] test_attacks_and_flags.pcap okunuyor ve akis ozellikleri (CICFlowMeter) cikariliyor...\n[+] Content Scanner & Network Attack Detector hazir.",
+        },
+      ],
+      disclaimer: {
+        tr: "Yalnızca kendi izole laboratuvar ortamında yakalanmış veya analiz yetkisine sahip olduğunuz .pcap kayıtları üzerinde kullanılmalıdır.",
+        en: "Use only on .pcap captures collected from authorized networks or isolated forensic lab environments.",
       },
     },
 

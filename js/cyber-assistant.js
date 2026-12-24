@@ -133,8 +133,8 @@
     },
     {
       keywords: ["proje", "projeler", "projelerini", "projects", "github", "repo", "neler yapti", "uygulama"],
-      tr: "Şu an vitrinde 4 aktif proje var:\n• wifiway (Wi-Fi tarama & güvenlik test TUI aracı)\n• Tasyc (PC–Android kontrol, kamera/OBS ve APK)\n• Park Macera Studio (Three.js + Electron 3D oyun)\n• MultiNetAttack (Aircrack-ng çoklu ağ otomasyonu)\nHepsinin kaynak dosyalarını siteden okuyup ZIP/APK indirebilirsin.",
-      en: "There are 4 active projects showcased:\n• wifiway (Linux Wi-Fi security & analysis TUI)\n• Tasyc (PC–Android companion, OBS cam & APK)\n• Park Macera Studio (Three.js + Electron 3D game)\n• MultiNetAttack (Aircrack-ng automation)\nYou can inspect source files and download ZIP/APK right here.",
+      tr: "Şu an vitrinde 5 aktif proje var:\n• wifiway (Wi-Fi tarama & güvenlik test TUI aracı)\n• Wireshark PCAP Analyzer (Scapy + PySide6 + ML trafik analiz aracı)\n• Tasyc (PC–Android kontrol, kamera/OBS ve APK)\n• Park Macera Studio (Three.js + Electron 3D oyun)\n• MultiNetAttack (Aircrack-ng çoklu ağ otomasyonu)\nHepsinin kaynak dosyalarını siteden okuyup ZIP/APK indirebilirsin.",
+      en: "There are 5 active projects showcased:\n• wifiway (Linux Wi-Fi security & analysis TUI)\n• Wireshark PCAP Analyzer (Scapy + PySide6 + ML traffic analyzer)\n• Tasyc (PC–Android companion, OBS cam & APK)\n• Park Macera Studio (Three.js + Electron 3D game)\n• MultiNetAttack (Aircrack-ng automation)\nYou can inspect source files and download ZIP/APK right here.",
       action: { tr: "Projelerimi Aç →", en: "Open Projects →", hash: "#projects" },
     },
     {
@@ -142,6 +142,12 @@
       tr: "wifiway, Linux (Kali/Parrot/Ubuntu) için Python + Rich ile geliştirilmiş Wi-Fi ağ tarama ve yetkili ortam güvenlik test aracı. Çalıştırmak için:\ngit clone https://github.com/ZTcyber00/wifiway.git\npip3 install -r requirements.txt\nsudo python3 wifiway.py",
       en: "wifiway is a Python + Rich TUI Wi-Fi scanning and authorized security testing tool for Linux. To run it:\ngit clone https://github.com/ZTcyber00/wifiway.git\npip3 install -r requirements.txt\nsudo python3 wifiway.py",
       action: { tr: "wifiway Detayına Git →", en: "Inspect wifiway →", hash: "#project/wifiway" },
+    },
+    {
+      keywords: ["wireshark", "pcap", "scapy", "trafik", "paket", "cic", "analiz", "ag analiz", "pyside", "flag"],
+      tr: "Wireshark PCAP Analyzer, .pcap ağ kayıtlarını Scapy ile CICFlowMeter özelliklerine çevirip Scikit-learn Random Forest modeliyle saldırı tespiti ve paket içi flag/içerik taraması yapan PySide6 masaüstü uygulamasıdır.",
+      en: "Wireshark PCAP Analyzer is a PySide6 desktop app that parses .pcap captures with Scapy into CICFlowMeter flow features for Random Forest attack detection and payload/flag scanning.",
+      action: { tr: "Wireshark PCAP Analyzer'ı İncele →", en: "Inspect Wireshark Analyzer →", hash: "#project/wireshark-pcap-analyzer" },
     },
     {
       keywords: ["tasyc", "android", "apk", "companion", "obs", "kamera", "camera", "scrcpy", "telefon"],
