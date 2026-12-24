@@ -132,8 +132,22 @@
     mobileCloseBtn.addEventListener("click", closeMobileMenu);
   }
 
-  // Synchronous click routing for ALL internal hash links (sidebar + in-page links)
+  // Synchronous click routing + collapse expanded desktop menu on outside click + clickable project cards
   document.addEventListener("click", (e) => {
+    // 1. If desktop sidebar is expanded and user clicks outside it, collapse it smoothly
+    if (
+      window.innerWidth > 780 &&
+      sidebar &&
+      !sidebar.classList.contains("collapsed") &&
+      !sidebar.classList.contains("resizing") &&
+      !sidebar.contains(e.target)
+    ) {
+      sidebar.classList.add("collapsed");
+      localStorage.setItem("zt_sidebar_collapsed", "1");
+      setTimeout(updateNavIndicator, 300);
+    }
+
+    // 2. Sidebar & mobile nav route clicks
     const routeEl = e.target.closest("[data-route]");
     if (routeEl) {
       e.preventDefault();
@@ -145,6 +159,7 @@
       return;
     }
 
+    // 3. Internal hash links
     const hashLink = e.target.closest('a[href^="#"]');
     if (hashLink && !hashLink.hasAttribute("download")) {
       const href = hashLink.getAttribute("href");
@@ -152,6 +167,20 @@
         e.preventDefault();
         if (window.location.hash !== href) {
           history.pushState(null, "", href);
+        }
+        renderCurrentPage();
+        return;
+      }
+    }
+
+    // 4. Clicking anywhere on a project card opens its detail page (unless clicking a button/link inside)
+    const projectCard = e.target.closest(".project-card[data-project-id]");
+    if (projectCard && !e.target.closest("a, button")) {
+      const pid = projectCard.getAttribute("data-project-id");
+      if (pid) {
+        const target = "#project/" + encodeURIComponent(pid);
+        if (window.location.hash !== target) {
+          history.pushState(null, "", target);
         }
         renderCurrentPage();
       }
@@ -256,7 +285,7 @@
       ? `<a href="${safeUrl(p.apkUrl)}" download class="btn btn-secondary btn-sm">⬇ ${esc(ui.projects.downloadApk)}</a>`
       : "";
     return `
-      <article class="card project-card">
+      <article class="card project-card" data-project-id="${esc(p.id)}">
         <div>
           ${projectBannerHtml(p)}
           <div class="project-top">
