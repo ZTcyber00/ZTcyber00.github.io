@@ -52,7 +52,7 @@ window.SITE_DATA = {
         title: "Hakkımda & Özgeçmiş",
         subtitle: "Eğitimim, staj deneyimim, çalışma yaklaşımım ve aktif kullandığım teknolojiler.",
         p1:
-          "Fırat Üniversitesi Dijital Adli Bilişim Mühendisliği bölümünde lisans eğitimime devam ediyor, aynı zamanda Fırat Üniversitesi Siber Güvenlik Topluluğu içinde yer alıyorum.",
+          "Fırat Üniversitesi Dijital Adli Bilişim Mühendisliği bölümünde lisans eğitimime devam ediyorum. Ekim – Aralık 2025 döneminde Fırat Üniversitesi Siber Güvenlik Topluluğu'nda yer aldım.",
         p2:
           "Bingöl Valiliği İl Özel İdaresi Bilgi İşlem biriminde staj yaparak kurum içi bilgi işlem süreçlerini yerinde gözlemledim. Kendi tarafımda ise Linux ağ güvenliği araçları, PC–Android kontrol sistemleri ve 3D uygulamalar geliştiriyorum.",
         stackTitle: "Kullandıklarım",
@@ -84,11 +84,11 @@ window.SITE_DATA = {
             desc: "Bilgi işlem biriminde staj; kurum içi teknik süreçler, sistem gözlemi ve web arayüzü çalışması.",
           },
           {
-            role: "Üye",
+            role: "Eski Üye",
             org: "Fırat Üniversitesi Siber Güvenlik Topluluğu",
             period: "Ekim 2025 – Aralık 2025",
             location: "Elazığ, Türkiye",
-            desc: "Üniversite bünyesinde siber güvenlik etkinlikleri, CTF çalışmaları ve topluluk içi teknik paylaşım.",
+            desc: "Üniversite bünyesinde siber güvenlik etkinlikleri, CTF çalışmaları ve topluluk içi teknik paylaşımlarda yer aldım.",
           },
         ],
       },
@@ -233,7 +233,7 @@ window.SITE_DATA = {
         title: "About & Resume",
         subtitle: "My education, internship experience, workflow, and the technologies I actively use.",
         p1:
-          "I am pursuing a B.Sc. in Digital Forensics Engineering at Fırat University and actively participating in the Fırat University Cybersecurity Club.",
+          "I am pursuing a B.Sc. in Digital Forensics Engineering at Fırat University. Previously, I was a member of the Fırat University Cybersecurity Club (Oct – Dec 2025).",
         p2:
           "I completed an IT internship at the Bingöl Governorship Special Provincial Administration, observing and contributing to institutional IT operations. Independently, I develop Linux network security tools, PC–Android control suites, and 3D desktop apps.",
         stackTitle: "Tools & Stack",
@@ -265,11 +265,11 @@ window.SITE_DATA = {
             desc: "IT department internship covering institutional operations, systems support, and web prototyping.",
           },
           {
-            role: "Member",
+            role: "Former Member",
             org: "Fırat University Cybersecurity Club",
             period: "Oct 2025 – Dec 2025",
             location: "Elazığ, Türkiye",
-            desc: "Participating in university cybersecurity events, CTF practice, and peer knowledge sharing.",
+            desc: "Participated in university cybersecurity events, CTF practice, and peer knowledge sharing.",
           },
         ],
       },
