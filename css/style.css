@@ -2469,3 +2469,12 @@ a:hover {
   background: var(--accent-soft);
   transform: translateY(-2px);
 }
+
+/* Clean mobile screenshot framing */
+.screenshot-card img[src*="ofp-app"] {
+  max-width: 340px;
+  margin: 18px auto 8px;
+  border-radius: 16px;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+}

@@ -265,13 +265,17 @@
     }[cat] || { label: "MODULE", icon: "◈" };
 
     const extraStyle =
-      p.id === "park-macera-studio"
-        ? ` style="background-image:linear-gradient(120deg,rgba(7,9,14,0.72),rgba(7,9,14,0.88)),url('assets/screenshots/park-game-menu.jpg');"`
-        : "";
+      p.id === "ofp"
+        ? ` style="background-image:linear-gradient(90deg,rgba(7,9,14,0.62),rgba(7,9,14,0.28) 55%,rgba(7,9,14,0.68)),url('assets/palestine-flag.svg');background-size:cover;background-position:center;"`
+        : p.id === "park-macera-studio"
+          ? ` style="background-image:linear-gradient(120deg,rgba(7,9,14,0.72),rgba(7,9,14,0.88)),url('assets/screenshots/park-game-menu.jpg');"`
+          : "";
+
+    const bannerLabel = p.id === "ofp" ? "OFP // FREE PALESTINE" : meta.label;
 
     return `
       <div class="project-banner cat-${esc(cat)}"${extraStyle}>
-        <span class="project-banner-left"><span>${meta.icon}</span><span>${meta.label}</span></span>
+        <span class="project-banner-left"><span>${meta.icon}</span><span>${bannerLabel}</span></span>
         <span class="project-banner-lang">${esc(p.language)}</span>
       </div>
     `;

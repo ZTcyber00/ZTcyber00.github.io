@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" preserveAspectRatio="xMidYMid slice">
+  <rect width="900" height="150" y="0" fill="#111111"/>
+  <rect width="900" height="150" y="150" fill="#f8fafc"/>
+  <rect width="900" height="150" y="300" fill="#149954"/>
+  <polygon points="0,0 320,225 0,450" fill="#ce1126"/>
+</svg>

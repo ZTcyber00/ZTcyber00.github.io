@@ -144,6 +144,12 @@
       action: { tr: "wifiway Detayına Git →", en: "Inspect wifiway →", hash: "#project/wifiway" },
     },
     {
+      keywords: ["ofp", "filistin", "palestine", "muzik", "sarki", "ilahi", "kotlin"],
+      tr: "OFP, Filistin şarkıları, günlük farkındalık notu, çalma listeleri, dinleme istatistikleri ve uyku zamanlayıcısı içeren Kotlin/Android müzik uygulamasıdır.",
+      en: "OFP is a native Kotlin Android music & Palestine awareness app with curated songs, daily notes, playlists, stats, and a sleep timer.",
+      action: { tr: "OFP Projesini İncele →", en: "Inspect OFP →", hash: "#project/ofp" },
+    },
+    {
       keywords: ["santra", "hali saha", "halisaha", "rezervasyon", "php", "mysql", "futbol"],
       tr: "SANTRA, PHP + MySQL + AJAX + PHPMailer ile geliştirilmiş 3 panelli (Müşteri, İşletme, Admin) halı saha rezervasyon platformudur. Özel canlı sitesi: https://ztcyber00.github.io/santra/",
       en: "SANTRA is a 3-panel PHP + MySQL + AJAX football pitch booking platform. Live site: https://ztcyber00.github.io/santra/",

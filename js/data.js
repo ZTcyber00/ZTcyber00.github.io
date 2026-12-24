@@ -36,7 +36,7 @@ window.SITE_DATA = {
         featuredTitle: "Öne Çıkan Projeler",
         featuredAll: "Tüm Projeler →",
         stats: [
-          { value: "6", label: "Aktif Proje" },
+          { value: "7", label: "Aktif Proje" },
           { value: "3", label: "Siber Güvenlik Sertifikası" },
           { value: "Staj", label: "Bingöl Valiliği Bilgi İşlem" },
           { value: "2024–28", label: "Fırat Üniversitesi" },
@@ -45,7 +45,7 @@ window.SITE_DATA = {
         terminalLines: [
           { cmd: "whoami", out: "Taha Yasin Aksin (ZeroTrace) — Dijital Adli Bilişim Müh." },
           { cmd: "cat focus.txt", out: "Ağ Güvenliği · Adli Bilişim · Linux · Python · Scapy" },
-          { cmd: "ls ~/projects/", out: "wifiway/   wireshark-pcap-analyzer/   santra/   tasyc/   park-macera-studio/   MultiNetAttack/" },
+          { cmd: "ls ~/projects/", out: "wifiway/   wireshark-pcap-analyzer/   ofp/   santra/   tasyc/   park-macera-studio/   MultiNetAttack/" },
         ],
       },
       about: {
@@ -217,7 +217,7 @@ window.SITE_DATA = {
         featuredTitle: "Featured Projects",
         featuredAll: "All Projects →",
         stats: [
-          { value: "6", label: "Active Projects" },
+          { value: "7", label: "Active Projects" },
           { value: "3", label: "Cybersecurity Certs" },
           { value: "Intern", label: "Bingöl Gov. IT Dept." },
           { value: "2024–28", label: "Fırat University" },
@@ -226,7 +226,7 @@ window.SITE_DATA = {
         terminalLines: [
           { cmd: "whoami", out: "Taha Yasin Aksin (ZeroTrace) — Digital Forensics Eng." },
           { cmd: "cat focus.txt", out: "Network Security · Digital Forensics · Linux · Python · Scapy" },
-          { cmd: "ls ~/projects/", out: "wifiway/   wireshark-pcap-analyzer/   santra/   tasyc/   park-macera-studio/   MultiNetAttack/" },
+          { cmd: "ls ~/projects/", out: "wifiway/   wireshark-pcap-analyzer/   ofp/   santra/   tasyc/   park-macera-studio/   MultiNetAttack/" },
         ],
       },
       about: {
@@ -613,6 +613,67 @@ window.SITE_DATA = {
         {
           caption: { tr: "SANTRA — Halı Saha Vitrini Önizlemesi", en: "SANTRA — Football Pitch Showcase" },
           src: "assets/screenshots/santra-pitch.jpg",
+          placeholderCode: "",
+        },
+      ],
+      disclaimer: null,
+    },
+
+    {
+      id: "ofp",
+      name: "OFP (Müzik & Farkındalık)",
+      featured: true,
+      hidden: false,
+      category: "system",
+      status: "active",
+      language: "Kotlin / Android",
+      license: "Personal",
+      updated: "2026-12",
+      repoUrl: "https://github.com/ZTcyber00",
+      liveUrl: null,
+      zipUrl: null,
+      apkUrl: null,
+      files: [],
+      tags: ["Kotlin", "Android", "Room DB", "Müzik Çalar", "Filistin"],
+      summary: {
+        tr: "Filistin şarkıları, günlük farkındalık notu, çalma listeleri, dinleme istatistikleri ve uyku zamanlayıcısı sunan yerel Android müzik uygulaması.",
+        en: "Native Android music & Palestine awareness app featuring curated songs, daily awareness notes, playlists, listening stats, and a sleep timer.",
+      },
+      purpose: {
+        tr: "Filistin şarkılarını, ilahileri ve kullanıcıların kendi müzik kütüphanelerini tek bir reklamsız ve akıcı Android arayüzünde toplamak; günlük farkındalık notları, özel çalma listeleri, favoriler ve dinleme geçmişiyle bilinçli bir müzik deneyimi sunmak için geliştirildi.",
+        en: "Built to bring Palestine songs, curated tracks, and personal music libraries together in a clean native Android experience with daily awareness notes, playlists, favorites, and listening history.",
+      },
+      features: {
+        tr: [
+          "Günün Farkındalık Notu · Ortak Dua kartı (yenileme ve tek tıkla paylaşma)",
+          "Filistin Şarkıları, Keşfet, Son Eklenenler ve kişisel Listelerim bölümleri",
+          "Room Veritabanı (OfpDatabase) ile yerel favoriler, çalma listeleri ve dinleme geçmişi",
+          "Uygulama içi arama, dinleme istatistikleri ve uyku zamanlayıcı (Sleep Timer)",
+          "Özel temalı alt navigasyon çubuğu (Ana Sayfa, Şarkılarım, Listelerim, Profil)",
+        ],
+        en: [
+          "Daily Awareness Note & Shared Prayer card with refresh and quick share",
+          "Curated Palestine Songs, Discover, Recently Added, and custom Playlists",
+          "Local Room Database (OfpDatabase) for favorites, playlists, and play history",
+          "In-app search, listening statistics, and sleep timer",
+          "Custom themed bottom navigation (Home, My Songs, Playlists, Profile)",
+        ],
+      },
+      tech: ["Kotlin", "Android SDK", "Gradle KTS", "Room Database", "Media3 / ExoPlayer", "Jetpack"],
+      requirements: {
+        tr: "Android 8.0+ mobil cihaz (geliştirme için Android Studio & JDK 17).",
+        en: "Android 8.0+ device (Android Studio & JDK 17 for building from source).",
+      },
+      steps: [
+        {
+          title: { tr: "Android Studio ile derleme", en: "Build with Android Studio" },
+          cmd: "# Projeyi Android Studio ile açın ve Gradle senkronizasyonu sonrası\n# 'Run app' ile Android cihazda veya emülatörde çalıştırın.",
+        },
+      ],
+      screenshots: [
+        {
+          caption: { tr: "OFP — Ana Ekran (Filistin Şarkıları, Farkındalık Notu & Keşfet)", en: "OFP — Home Screen (Palestine Songs, Awareness Note & Discover)" },
+          src: "assets/screenshots/ofp-app.jpg",
           placeholderCode: "",
         },
       ],
