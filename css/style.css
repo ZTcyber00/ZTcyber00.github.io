@@ -2478,3 +2478,46 @@ a:hover {
   border: 1px solid var(--border-strong);
   box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
 }
+
+/* Copyright & SHA-256 Integrity Verification Box */
+.integrity-box {
+  background: rgba(16, 185, 129, 0.06);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+}
+
+.integrity-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--accent);
+  font-size: 14.5px;
+}
+
+.integrity-owner {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.integrity-hash-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+}
+
+.integrity-hash {
+  font-size: 12px;
+  color: #a7f3d0;
+  word-break: break-all;
+}

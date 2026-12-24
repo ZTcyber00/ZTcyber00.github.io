@@ -578,6 +578,24 @@
       `
       : "";
 
+    const integritySection = p.sha256
+      ? `
+        <section class="detail-block">
+          <div class="integrity-box">
+            <div class="integrity-head">
+              <strong>🔒 ${esc(ui.detail.integrityTitle)}</strong>
+              <a href="downloads/zips/CHECKSUMS.sha256" download class="mono" style="font-size:12px;">${esc(ui.detail.integrityVerify)} ⬇</a>
+            </div>
+            <p class="integrity-owner">${esc(ui.detail.integrityOwner)}</p>
+            <div class="integrity-hash-row">
+              <code class="integrity-hash mono">SHA-256: ${esc(p.sha256)}</code>
+              <button type="button" class="btn btn-secondary btn-sm" id="copyShaBtn">${esc(ui.detail.copyBtn)}</button>
+            </div>
+          </div>
+        </section>
+      `
+      : "";
+
     return `
       <div class="page-enter">
         <div class="detail-top-bar">
@@ -641,6 +659,7 @@
 
         ${screenshotsSection}
         ${disclaimerSection}
+        ${integritySection}
 
         <div class="detail-top-bar" style="padding-top:20px;border-top:1px solid var(--border);">
           <div>${prev ? `<a href="#project/${encodeURIComponent(prev.id)}" class="btn btn-secondary btn-sm">${esc(ui.detail.prevProject)}: ${esc(prev.name)}</a>` : ""}</div>
@@ -663,6 +682,16 @@
         setTimeout(() => (btn.textContent = ui.detail.copyBtn), 1400);
       });
     });
+
+    const copyShaBtn = document.getElementById("copyShaBtn");
+    if (copyShaBtn && p.sha256) {
+      copyShaBtn.addEventListener("click", () => {
+        navigator.clipboard?.writeText(p.sha256);
+        copyShaBtn.textContent = ui.detail.copiedBtn;
+        showToast(ui.detail.copiedBtn);
+        setTimeout(() => (copyShaBtn.textContent = ui.detail.copyBtn), 1400);
+      });
+    }
 
     if (p.files && p.files.length > 0) {
       const codeBody = document.getElementById("codeViewerBody");

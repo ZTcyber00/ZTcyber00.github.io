@@ -125,6 +125,9 @@ window.SITE_DATA = {
         setupTitle: "Kurulum ve Nasıl Çalıştırılır?",
         requirementsTitle: "Gereksinimler",
         disclaimerTitle: "Etik Kullanım & Yasal Uyarı",
+        integrityTitle: "Telif Hakkı & SHA-256 Sahiplik Kanıtı",
+        integrityOwner: "© 2026 Taha Yasin Aksin (ZeroTrace / @ZTcyber00) · Tüm hakları saklıdır / Atıf zorunludur.",
+        integrityVerify: "Tüm SHA-256 Listesi (CHECKSUMS.sha256)",
         copyBtn: "Kopyala",
         copiedBtn: "Kopyalandı",
         loadingFile: "Dosya yükleniyor...",
@@ -306,6 +309,9 @@ window.SITE_DATA = {
         setupTitle: "Installation & How to Run",
         requirementsTitle: "Requirements",
         disclaimerTitle: "Ethical Use & Disclaimer",
+        integrityTitle: "Copyright & SHA-256 Authorship Proof",
+        integrityOwner: "© 2026 Taha Yasin Aksin (ZeroTrace / @ZTcyber00) · All rights reserved / Attribution required.",
+        integrityVerify: "All SHA-256 Checksums (CHECKSUMS.sha256)",
         copyBtn: "Copy",
         copiedBtn: "Copied",
         loadingFile: "Loading file...",
@@ -390,6 +396,7 @@ window.SITE_DATA = {
       updated: "2026-06",
       repoUrl: "https://github.com/ZTcyber00/wifiway",
       zipUrl: "downloads/zips/wifiway.zip",
+      sha256: "70b29739e3117342dbb979ef4e0c6c22d91f0d49e1b70d3a439a105d620ede31",
       apkUrl: null,
       files: [
         { name: "README.md", path: "downloads/repos/wifiway/README.md", size: "5.7 KB" },
@@ -485,6 +492,7 @@ window.SITE_DATA = {
       updated: "2026-12",
       repoUrl: "https://github.com/ZTcyber00",
       zipUrl: "downloads/zips/wireshark-pcap-analyzer.zip",
+      sha256: "2087099454f231eb3db36a4c082b02fa410e0d538f6e9194c282e11577595c2c",
       apkUrl: null,
       files: [
         { name: "app.py", path: "downloads/repos/wireshark-analyzer/app.py", size: "9.8 KB" },
@@ -563,6 +571,7 @@ window.SITE_DATA = {
       repoUrl: "https://github.com/ZTcyber00/santra",
       liveUrl: "https://ztcyber00.github.io/santra/",
       zipUrl: "downloads/zips/santra-source-preview.zip",
+      sha256: "802b8363b4b27fe874ce60e743357fc860f64ed2cb3189bf2c1cd018491b5005",
       apkUrl: null,
       files: [
         { name: "index.php", path: "downloads/repos/santra/index.php", size: "27.8 KB" },
@@ -631,9 +640,16 @@ window.SITE_DATA = {
       updated: "2026-12",
       repoUrl: "https://github.com/ZTcyber00",
       liveUrl: null,
-      zipUrl: null,
+      zipUrl: "downloads/zips/ofp.zip",
+      sha256: "6e66f5ebb209e84920fe1dd411cd507ba54e438cd67807ff514e6b738e68ebeb",
       apkUrl: null,
-      files: [],
+      files: [
+        { name: "MainActivity.kt", path: "downloads/repos/ofp/MainActivity.kt", size: "3.9 KB" },
+        { name: "OfpDatabase.kt", path: "downloads/repos/ofp/OfpDatabase.kt", size: "1.4 KB" },
+        { name: "AndroidManifest.xml", path: "downloads/repos/ofp/AndroidManifest.xml", size: "2.5 KB" },
+        { name: "build.gradle.kts", path: "downloads/repos/ofp/build.gradle.kts", size: "5.9 KB" },
+        { name: "README.md", path: "downloads/repos/ofp/README.md", size: "4.7 KB" },
+      ],
       tags: ["Kotlin", "Android", "Room DB", "Müzik Çalar", "Filistin"],
       summary: {
         tr: "Filistin şarkıları, günlük farkındalık notu, çalma listeleri, dinleme istatistikleri ve uyku zamanlayıcısı sunan yerel Android müzik uygulaması.",
@@ -692,6 +708,7 @@ window.SITE_DATA = {
       updated: "2026-12",
       repoUrl: "https://github.com/ZTcyber00",
       zipUrl: "downloads/zips/tasyc-pc-companion.zip",
+      sha256: "73e758c3e0fe12d20fe0679814c9ad7d48d0e74ca02762f146b530e4292e8c30",
       apkUrl: "downloads/zips/Tasyc-Release.apk",
       files: [
         { name: "KURULUM_VE_BASLAT.bat", path: "downloads/repos/tasyc/KURULUM_VE_BASLAT.bat", size: "908 B" },
@@ -781,6 +798,7 @@ window.SITE_DATA = {
       updated: "2026-12",
       repoUrl: "https://github.com/ZTcyber00",
       zipUrl: "downloads/zips/park-macera-studio.zip",
+      sha256: "e02f4e331c87ada72c9343b83f28b32bdab459fcaaa7c640dd7402c3432a6c84",
       apkUrl: null,
       files: [
         { name: "package.json", path: "downloads/repos/park-game/package.json", size: "457 B" },
@@ -857,6 +875,7 @@ window.SITE_DATA = {
       updated: "2025-12",
       repoUrl: "https://github.com/ZTcyber00/MultiNetAttack",
       zipUrl: "downloads/zips/MultiNetAttack.zip",
+      sha256: "63d3c8a5740f91a5d748eb65e3fd4e99e14d2e06d8269dfa64aaf5820d288632",
       apkUrl: null,
       files: [
         { name: "README.md", path: "downloads/repos/MultiNetAttack/README.md", size: "1.1 KB" },
