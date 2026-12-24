@@ -2,7 +2,8 @@
 <html lang="tr" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090e" />
   <title>Taha Yasin Aksin (ZeroTrace) — ztcyber00.github.io</title>
   <meta name="description" content="Taha Yasin Aksin (ZeroTrace / ZTcyber00) — Dijital Adli Bilişim Mühendisliği öğrencisi, Linux & ağ güvenliği projeleri." />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://avatars.githubusercontent.com data:; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none';" />
@@ -11,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=15" />
+  <link rel="stylesheet" href="css/style.css?v=16" />
 </head>
 <body>
   <canvas id="cyberCanvas" class="cyber-canvas" aria-hidden="true"></canvas>
@@ -148,10 +149,30 @@
     </button>
   </div>
 
+  <!-- Mobile Bottom Tab Navigation -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile Navigation">
+    <a href="#home" class="mb-item active" data-route="home">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+      <span data-i18n="nav.home">Anasayfa</span>
+    </a>
+    <a href="#projects" class="mb-item" data-route="projects">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+      <span data-i18n="nav.projects">Projelerim</span>
+    </a>
+    <a href="#certificates" class="mb-item" data-route="certificates">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="6"/><path d="M8.5 13.5L7 22l5-3 5 3-1.5-8.5"/></svg>
+      <span data-i18n="nav.certificates">Sertifikalar</span>
+    </a>
+    <a href="#about" class="mb-item" data-route="about">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+      <span data-i18n="nav.about">Hakkımda</span>
+    </a>
+  </nav>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/data.js?v=15"></script>
-  <script src="js/main.js?v=15"></script>
-  <script src="js/cyber-assistant.js?v=15"></script>
+  <script src="js/data.js?v=16"></script>
+  <script src="js/main.js?v=16"></script>
+  <script src="js/cyber-assistant.js?v=16"></script>
 </body>
 </html>

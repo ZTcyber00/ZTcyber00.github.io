@@ -1836,3 +1836,252 @@ a:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Mobile Bottom Tab Bar & Full Mobile Polish ===== */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (hover: none) {
+  .cursor-glow {
+    display: none;
+  }
+}
+
+@media (max-width: 780px) {
+  html,
+  body {
+    font-size: 15px;
+  }
+
+  .mobile-bar {
+    display: flex;
+    height: 58px;
+    padding: 0 14px;
+    background: rgba(8, 12, 19, 0.88);
+    backdrop-filter: blur(14px);
+  }
+
+  .mobile-bar .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+  }
+
+  .mobile-bar .brand-text {
+    font-size: 14.5px;
+  }
+
+  /* Ensure mobile drawer ALWAYS expands full labels even if desktop was collapsed */
+  .sidebar.collapsed {
+    width: 270px !important;
+  }
+
+  .sidebar.collapsed .brand-info,
+  .sidebar.collapsed .nav-label,
+  .sidebar.collapsed .sidebar-profile-meta {
+    opacity: 1;
+    width: auto;
+    overflow: visible;
+    pointer-events: auto;
+  }
+
+  .sidebar.collapsed .sidebar-top {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .sidebar.collapsed .nav-item {
+    justify-content: flex-start;
+    padding: 0 12px;
+    gap: 12px;
+  }
+
+  .sidebar.collapsed .sidebar-profile {
+    justify-content: flex-start;
+    padding: 6px;
+    gap: 10px;
+  }
+
+  .sidebar.collapsed .sidebar-actions,
+  .sidebar.collapsed .lang-switch {
+    flex-direction: row;
+  }
+
+  /* Bottom Navigation Bar for thumb-friendly mobile use */
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 52;
+    padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(8, 12, 19, 0.92);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border-strong);
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  .mb-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 4px;
+    border-radius: 10px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    transition: color 0.18s ease, background 0.18s ease;
+  }
+
+  .mb-item > * {
+    pointer-events: none;
+  }
+
+  .mb-item.active {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .main-stage,
+  .sidebar.collapsed ~ .main-stage {
+    margin-left: 0;
+    padding: 74px 14px calc(108px + env(safe-area-inset-bottom));
+  }
+
+  .page-viewport {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .page-header {
+    margin-bottom: 20px;
+  }
+
+  .page-title {
+    font-size: 1.65rem;
+    word-break: break-word;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    padding: 4px 10px;
+    line-height: 1.4;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .stats-grid {
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    padding: 13px 14px;
+  }
+
+  .stat-value {
+    font-size: 18px;
+  }
+
+  .terminal-body {
+    padding: 13px;
+    font-size: 12px;
+    overflow-x: auto;
+  }
+
+  .btn {
+    padding: 9px 13px;
+    font-size: 13.5px;
+  }
+
+  .btn-sm {
+    padding: 7px 11px;
+    font-size: 12.5px;
+  }
+
+  .project-top {
+    flex-wrap: wrap;
+  }
+
+  .project-name {
+    font-size: 16px;
+    word-break: break-word;
+  }
+
+  .project-actions {
+    gap: 7px;
+  }
+
+  .detail-top-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .detail-top-bar .btn-row {
+    width: 100%;
+  }
+
+  .code-viewer-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .code-viewer-body {
+    max-height: 300px;
+    font-size: 11.5px;
+    padding: 12px;
+  }
+
+  .code-block pre {
+    font-size: 12px;
+    padding-right: 68px;
+  }
+
+  /* Stack email row cleanly on phones */
+  .contact-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .contact-row-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .contact-row-actions .btn {
+    flex: 1;
+    min-width: 120px;
+  }
+
+  /* Float mini PC assistant cleanly above bottom nav */
+  .cyber-assistant {
+    right: 12px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    gap: 10px;
+  }
+
+  .computer-launcher {
+    padding: 9px 10px 8px;
+  }
+
+  .assistant-panel {
+    width: calc(100vw - 24px);
+    height: min(430px, calc(100dvh - 165px));
+  }
+
+  .toast {
+    right: 14px;
+    left: 14px;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    text-align: center;
+  }
+}

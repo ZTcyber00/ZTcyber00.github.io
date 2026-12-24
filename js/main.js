@@ -159,7 +159,7 @@
     });
   });
 
-  // Sliding active indicator in left menu
+  // Sliding active indicator in left menu + mobile bottom bar sync
   function updateNavIndicator() {
     const activeNavKey = currentRoute.page === "project" ? "projects" : currentRoute.page;
     let activeEl = null;
@@ -167,6 +167,9 @@
       const match = item.getAttribute("data-route") === activeNavKey;
       item.classList.toggle("active", match);
       if (match) activeEl = item;
+    });
+    document.querySelectorAll(".mb-item").forEach((item) => {
+      item.classList.toggle("active", item.getAttribute("data-route") === activeNavKey);
     });
     if (activeEl && navIndicator) {
       navIndicator.style.transform = `translateY(${activeEl.offsetTop}px)`;
