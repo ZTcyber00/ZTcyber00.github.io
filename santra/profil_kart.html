@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SANTRA - Kart Bilgilerim</title>
+    <link rel="icon" type="image/png" href="uploads/halisaha.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="d-flex flex-column min-vh-100 bg-black text-white">
+    <div id="santraSideNavbar"></div>
+    <div id="santraTopNavbar"></div>
+    <div id="santraModals"></div>
+
+    <div class="container py-5" style="max-width:760px;">
+        <h2 class="fw-bold text-success mb-4"><i class="fas fa-credit-card me-2"></i>Kayıtlı Kartlarım</h2>
+        <div id="cardList" class="d-grid gap-3 mb-4"></div>
+
+        <form id="addCardForm" class="card bg-dark border-secondary p-4">
+            <h5 class="text-white mb-3">Yeni Kart Ekle (Demo)</h5>
+            <div class="mb-3"><label class="form-label small text-muted">Kart Sahibi</label><input type="text" id="cAd" class="form-control bg-black text-white border-secondary" required></div>
+            <div class="row g-2 mb-3">
+                <div class="col-8"><label class="form-label small text-muted">Kart No (Son 4 hane gösterilir)</label><input type="text" id="cNo" class="form-control bg-black text-white border-secondary" placeholder="4543 1234 5678 9012" required></div>
+                <div class="col-4"><label class="form-label small text-muted">SKT</label><input type="text" id="cSkt" class="form-control bg-black text-white border-secondary" placeholder="12/29" required></div>
+            </div>
+            <button type="submit" class="btn btn-success fw-bold">Kartı Kaydet</button>
+        </form>
+    </div>
+
+    <div id="santraFooter"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="santra-client.js"></script>
+    <script>
+      SantraApp.mountChrome("profil_kart");
+      function renderCards() {
+        const st = SantraApp.getState();
+        const el = document.getElementById("cardList");
+        el.innerHTML = st.kartlar.map((k) => `
+          <div class="card bg-dark border-secondary p-3 d-flex flex-row justify-content-between align-items-center">
+            <div><strong class="text-white">${SantraApp.esc(k.no)}</strong><div class="small text-muted">${SantraApp.esc(k.ad)} · SKT ${SantraApp.esc(k.skt)}</div></div>
+            <button type="button" class="btn btn-sm btn-outline-danger del-card" data-id="${k.id}">Sil</button>
+          </div>
+        `).join("") || `<div class="alert alert-dark border-secondary">Kayıtlı kart yok.</div>`;
+        el.querySelectorAll(".del-card").forEach((b) => b.addEventListener("click", () => {
+          const cur = SantraApp.getState();
+          cur.kartlar = cur.kartlar.filter((x) => x.id !== Number(b.getAttribute("data-id")));
+          SantraApp.saveState(cur);
+          renderCards();
+        }));
+      }
+      document.getElementById("addCardForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const cur = SantraApp.getState();
+        const raw = document.getElementById("cNo").value.replace(/\D/g, "");
+        const masked = (raw.slice(0, 4) || "4543") + " **** **** " + (raw.slice(-4) || "0000");
+        cur.kartlar.push({ id: Date.now(), ad: document.getElementById("cAd").value.trim(), no: masked, skt: document.getElementById("cSkt").value.trim() });
+        SantraApp.saveState(cur);
+        e.target.reset();
+        SantraApp.notify("Kart kaydedildi!", "success");
+        renderCards();
+      });
+      renderCards();
+    </script>
+</body>
+</html>

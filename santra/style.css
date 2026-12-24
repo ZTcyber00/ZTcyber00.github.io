@@ -1,0 +1,144 @@
+/* GENEL AYARLAR (KOYU TEMA) */
+:root {
+    --bg-dark: #121212;
+    --card-dark: #1e1e1e;
+    --border-color: #333333;
+    --text-main: #e0e0e0;
+    --accent-green: #28a745;
+}
+
+body {
+    background-color: var(--bg-dark) !important;
+    color: var(--text-main) !important;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow-x: hidden;
+}
+
+/* --- YENİ REKLAM ŞERİDİ YAPISI --- */
+.page-wrapper {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+}
+
+.left-ad-strip {
+    width: 130px; /* Yaklaşık 3.5 cm */
+    background-color: #000;
+    border-right: 1px solid #333;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: fixed; /* Ekran kayınca sabit kalsın */
+    height: 100vh;
+    z-index: 1030; /* Navbar'ın altında kalsın istersen 1020 yap */
+    left: 0;
+    top: 0;
+}
+
+.ad-text {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-size: 2rem;
+    font-weight: bold;
+    letter-spacing: 5px;
+    color: var(--accent-green);
+    text-shadow: 0 0 10px rgba(40, 167, 69, 0.5);
+    cursor: default;
+}
+
+/* SAĞ TARAF (İÇERİK) */
+.main-content-wrapper {
+    flex: 1;
+    margin-left: 130px; /* Reklamın genişliği kadar boşluk */
+    display: flex;
+    flex-direction: column;
+    width: calc(100% - 130px);
+}
+/* MODERN DARK TEMA (Clean Version) */
+:root { --bg-dark: #121212; --card-dark: #1e1e1e; --border-color: #333; --text-main: #e0e0e0; --accent-green: #28a745; }
+
+body {
+    background-color: var(--bg-dark) !important;
+    color: var(--text-main) !important;
+    font-family: 'Segoe UI', sans-serif;
+    overflow-x: hidden;
+}
+
+/* KARTLAR VE KUTULAR */
+.card, .modal-content, .dropdown-menu {
+    background-color: var(--card-dark) !important;
+    border: 1px solid var(--border-color) !important;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3) !important;
+}
+
+/* NAVBAR */
+.navbar { background-color: #000 !important; border-bottom: 1px solid var(--border-color); }
+
+/* INPUTLAR */
+.form-control, .form-select {
+    background-color: #2a2a2a !important;
+    border: 1px solid var(--border-color) !important;
+    color: #fff !important;
+}
+.form-control:focus { border-color: var(--accent-green) !important; box-shadow: 0 0 5px rgba(40,167,69,0.5) !important; }
+
+/* TABLOLAR */
+.table { color: var(--text-main) !important; border-color: var(--border-color) !important; }
+.table-hover tbody tr:hover { background-color: #2a2a2a !important; color: #fff !important; }
+
+/* DROPDOWN & BUTONLAR */
+.dropdown-item { color: var(--text-main) !important; }
+.dropdown-item:hover { background-color: var(--accent-green) !important; color: white !important; }
+.btn-success { background-color: var(--accent-green) !important; border:none; color: white !important; font-weight: bold; }
+.btn-close { filter: invert(1); }
+
+/* GİRİŞ EKRANI RESİMLERİ */
+.yan-resim { filter: brightness(0.7) contrast(1.2); }
+
+/* MODERN DARK TEMA (Okunabilirlik Düzeltildi) */
+:root { --bg-dark: #121212; --card-dark: #1e1e1e; --border-color: #333; --text-main: #ffffff; --accent-green: #28a745; }
+
+body {
+    background-color: var(--bg-dark) !important;
+    color: var(--text-main) !important;
+    font-family: 'Segoe UI', sans-serif;
+    overflow-x: hidden;
+}
+
+/* INPUT KUTULARI (Yazılar Beyaz) */
+.form-control, .form-select {
+    background-color: #2a2a2a !important;
+    border: 1px solid var(--border-color) !important;
+    color: #ffffff !important; /* Kutu içine yazılan yazı beyaz */
+}
+.form-control:focus { 
+    border-color: var(--accent-green) !important; 
+    background-color: #333 !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 5px rgba(40,167,69,0.5) !important; 
+}
+
+/* Placeholder (Kutu içindeki ipucu yazısı) Rengi */
+::placeholder { color: #bbbbbb !important; opacity: 1; }
+:-ms-input-placeholder { color: #bbbbbb !important; }
+::-ms-input-placeholder { color: #bbbbbb !important; }
+
+/* Etiketler ve Başlıklar */
+label, h1, h2, h3, h4, h5, h6, span, p, .form-label { color: #ffffff !important; }
+.text-muted { color: #cccccc !important; } /* Muted yazıları da açık gri yap */
+
+/* KARTLAR */
+.card, .modal-content, .dropdown-menu {
+    background-color: var(--card-dark) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+/* DİĞERLERİ */
+.navbar { background-color: #000 !important; border-bottom: 1px solid var(--border-color); }
+.table { color: #fff !important; border-color: var(--border-color) !important; }
+.table-hover tbody tr:hover { background-color: #2a2a2a !important; color: #fff !important; }
+.dropdown-item { color: #fff !important; }
+.dropdown-item:hover { background-color: var(--accent-green) !important; color: white !important; }
+.btn-close { filter: invert(1); } /* Çarpı işaretini beyaz yap */
+.btn-success { background-color: var(--accent-green) !important; border:none; color: white !important; font-weight: bold; }

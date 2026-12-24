@@ -1,0 +1,918 @@
+/* ================================
+   ANA SAYFA ÖZELLEŞTİRİLMİŞ STİLLER
+   ================================ */
+
+/* --- ANIMASYONLAR --- */
+@keyframes zoomIn { 
+    0% { transform: scale(0.5); opacity: 0; } 
+    100% { transform: scale(1); opacity: 1; } 
+}
+
+@keyframes fadeInDown { 
+    from { opacity: 0; transform: translateY(-30px); } 
+    to { opacity: 1; transform: translateY(0); } 
+}
+
+@keyframes fadeInUp { 
+    from { opacity: 0; transform: translateY(30px); } 
+    to { opacity: 1; transform: translateY(0); } 
+}
+
+@keyframes spinHorizontalOnce { 
+    0% { transform: rotateY(0deg); } 
+    100% { transform: rotateY(360deg); } 
+}
+
+@keyframes shakeAngry { 
+    0% { transform: translate(1px, 1px) rotate(0deg); } 
+    10% { transform: translate(-1px, -2px) rotate(-1deg); } 
+    20% { transform: translate(-3px, 0px) rotate(1deg); } 
+    30% { transform: translate(3px, 2px) rotate(0deg); } 
+    40% { transform: translate(1px, -1px) rotate(1deg); } 
+    50% { transform: translate(-1px, 2px) rotate(-1deg); } 
+    60% { transform: translate(-3px, 1px) rotate(0deg); } 
+    70% { transform: translate(3px, 1px) rotate(-1deg); } 
+    80% { transform: translate(-1px, -1px) rotate(1deg); } 
+    90% { transform: translate(1px, 2px) rotate(0deg); } 
+    100% { transform: translate(1px, -2px) rotate(-1deg); } 
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.05); opacity: 0.8; }
+}
+
+@keyframes slideRight {
+    0% { transform: translateX(-100%); opacity: 0; }
+    100% { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes particleFloat {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-100vh) scale(1); opacity: 0; }
+}
+
+.animate-slide-down {
+    animation: fadeInDown 0.6s ease-out;
+}
+
+/* --- PARTIKÜLLER (ARKA PLAN ANİMASYONU) --- */
+.particles-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.particle {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: rgba(40, 167, 69, 0.3);
+    border-radius: 50%;
+    animation: particleFloat linear infinite;
+}
+
+.particle:nth-child(1) { left: 10%; animation-duration: 15s; animation-delay: 0s; width: 8px; height: 8px; }
+.particle:nth-child(2) { left: 25%; animation-duration: 20s; animation-delay: 2s; width: 12px; height: 12px; }
+.particle:nth-child(3) { left: 40%; animation-duration: 18s; animation-delay: 4s; width: 6px; height: 6px; }
+.particle:nth-child(4) { left: 55%; animation-duration: 22s; animation-delay: 1s; width: 10px; height: 10px; }
+.particle:nth-child(5) { left: 70%; animation-duration: 17s; animation-delay: 3s; width: 14px; height: 14px; }
+.particle:nth-child(6) { left: 85%; animation-duration: 19s; animation-delay: 5s; width: 9px; height: 9px; }
+.particle:nth-child(7) { left: 15%; animation-duration: 21s; animation-delay: 6s; width: 11px; height: 11px; }
+.particle:nth-child(8) { left: 60%; animation-duration: 16s; animation-delay: 2.5s; width: 7px; height: 7px; }
+
+/* --- SOL DİKEY MENÜ --- */
+.side-navbar {
+    display: none; 
+    position: fixed;
+    top: 50%;
+    left: 20px;
+    transform: translateY(-50%); 
+    flex-direction: column;
+    gap: 10px;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(10px);
+    padding: 15px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    min-width: 170px;
+    transition: opacity 0.3s, max-height 0.3s;
+}
+
+.menu-divider-toggle {
+    width: 50px;
+    height: 6px;
+    background-color: rgba(255, 255, 255, 0.4);
+    margin: 0 auto 10px auto;
+    border-radius: 10px;
+    cursor: grab;
+    transition: background-color 0.3s, width 0.3s;
+}
+
+.menu-divider-toggle:active {
+    cursor: grabbing;
+    background-color: #28a745;
+    width: 70px;
+}
+
+.menu-divider-toggle:hover {
+    background-color: #28a745;
+    box-shadow: 0 0 10px #28a745;
+}
+
+.side-nav-links-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    overflow: hidden;
+    max-height: 500px;
+    opacity: 1;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.side-navbar.closed .side-nav-links-wrapper {
+    max-height: 0;
+    opacity: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.side-navbar.closed { 
+    padding-bottom: 10px; 
+}
+
+@media (min-width: 992px) { 
+    .side-navbar { display: flex; } 
+}
+
+.side-nav-link {
+    color: #ccc; 
+    text-decoration: none; 
+    font-size: 1.1rem; 
+    font-weight: 700;
+    text-transform: uppercase; 
+    letter-spacing: 1px; 
+    transition: all 0.3s;
+    position: relative; 
+    padding-left: 15px; 
+    display: block;
+    user-select: none;
+}
+
+.side-nav-link:hover, .side-nav-link.active { 
+    color: #28a745; 
+    transform: translateX(5px); 
+    text-shadow: 0 0 10px rgba(40, 167, 69, 0.4); 
+}
+
+.side-nav-link::before { 
+    content: ''; 
+    position: absolute; 
+    left: 0; 
+    top: 50%; 
+    transform: translateY(-50%); 
+    width: 0; 
+    height: 3px; 
+    background-color: #28a745; 
+    transition: width 0.3s; 
+    border-radius: 2px; 
+}
+
+.side-nav-link:hover::before, .side-nav-link.active::before { 
+    width: 10px; 
+}
+
+/* --- HOŞGELDİNİZ EKRANI --- */
+#welcome-screen { 
+    position: fixed; 
+    top: 0; 
+    left: 0; 
+    width: 100%; 
+    height: 100%; 
+    background-color: #000; 
+    z-index: 10000; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    transition: opacity 0.8s ease-out, visibility 0.8s; 
+}
+
+#welcome-screen.hidden { 
+    opacity: 0; 
+    visibility: hidden; 
+}
+
+.welcome-text { 
+    font-size: 2.5rem; 
+    font-weight: 800; 
+    color: #28a745; 
+    text-transform: uppercase; 
+    letter-spacing: 3px; 
+    animation: zoomIn 0.8s ease; 
+    text-shadow: 0 0 20px rgba(40, 167, 69, 0.5); 
+}
+
+/* --- HERO BÖLÜMÜ --- */
+.hero-section { 
+    background: linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0.8)), 
+                url('https://images.unsplash.com/photo-1529900748604-07564a03e7a6?q=80&w=1920&auto=format&fit=crop'); 
+    background-size: cover; 
+    background-position: center; 
+    background-attachment: fixed;
+    height: 90vh; 
+    display: flex; 
+    flex-direction: column; 
+    justify-content: center; 
+    align-items: center; 
+    text-align: center; 
+    position: relative; 
+    overflow: hidden; 
+    perspective: 1000px; 
+}
+
+.navbar-brand { 
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+    padding-left: 90px; 
+    margin-right: 0; 
+}
+
+.navbar-brand-logo { 
+    height: 65px; 
+    width: auto; 
+    object-fit: contain;
+    transition: transform 0.3s;
+}
+
+.navbar-brand-logo:hover {
+    transform: scale(1.1) rotate(5deg);
+}
+
+.navbar-nav { 
+    gap: 30px; 
+}
+
+.hero-logo { 
+    max-width: 300px; 
+    width: 80%; 
+    height: auto; 
+    margin-bottom: 20px; 
+    filter: drop-shadow(0 5px 15px rgba(0,0,0,0.5)); 
+    transform-style: preserve-3d; 
+    cursor: pointer; 
+    transition: transform 0.3s;
+    animation: float 3s ease-in-out infinite;
+}
+
+.hero-logo:hover {
+    animation-play-state: paused;
+    transform: scale(1.05);
+}
+
+.hero-logo.rotate-active { 
+    animation: spinHorizontalOnce 1.5s ease-in-out; 
+}
+
+.hero-title { 
+    font-size: 3rem; 
+    font-weight: 800; 
+    margin-bottom: 10px; 
+    color: white; 
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5); 
+    animation: fadeInDown 1s ease-out 0.2s both; 
+}
+
+.hero-subtitle { 
+    font-size: 1.2rem; 
+    font-weight: 400; 
+    color: #ccc; 
+    margin: 0 auto 45px auto; 
+    max-width: 700px; 
+    animation: fadeInUp 1s ease-out 0.5s both; 
+}
+
+/* --- ARAMA KAPSÜLÜ --- */
+.search-capsule { 
+    background: rgba(30, 30, 30, 0.95); 
+    backdrop-filter: blur(10px); 
+    border-radius: 50px; 
+    padding: 10px 15px; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+    border: 1px solid #444; 
+    display: inline-flex; 
+    align-items: center; 
+    width: 90%; 
+    max-width: 950px; 
+    animation: fadeInUp 1s ease-out 0.8s both;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.search-capsule:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(40, 167, 69, 0.3);
+}
+
+.search-section { 
+    flex: 1; 
+    position: relative; 
+    padding: 0 15px; 
+    border-right: 1px solid #555; 
+    display: flex; 
+    align-items: center; 
+}
+
+.search-section:last-child { 
+    border-right: none; 
+}
+
+.search-icon { 
+    color: #888; 
+    font-size: 1.2rem; 
+    margin-right: 10px;
+    transition: color 0.3s;
+}
+
+.search-section:hover .search-icon {
+    color: #28a745;
+}
+
+.search-select { 
+    width: 100%; 
+    background: transparent; 
+    border: none; 
+    color: #fff; 
+    font-size: 1.1rem; 
+    font-weight: 700; 
+    outline: none; 
+    cursor: pointer; 
+    appearance: none; 
+    text-shadow: 0 1px 2px rgba(0,0,0,0.8); 
+}
+
+.search-select option { 
+    background-color: #000; 
+    color: white; 
+    padding: 10px; 
+    font-weight: 600; 
+}
+
+.search-btn-container { 
+    padding-left: 10px; 
+}
+
+.search-btn { 
+    background-color: #28a745; 
+    color: white; 
+    border: none; 
+    width: 50px; 
+    height: 50px; 
+    border-radius: 50%; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    font-size: 1.2rem; 
+    cursor: pointer; 
+    transition: all 0.3s; 
+    box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4); 
+}
+
+.search-btn:hover { 
+    background-color: #218838; 
+    transform: scale(1.1) rotate(15deg);
+    box-shadow: 0 8px 25px rgba(40, 167, 69, 0.6);
+}
+
+/* --- İSTATİSTİKLER BÖLÜMÜ --- */
+.stats-section {
+    background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.stats-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -50%;
+    width: 200%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(40, 167, 69, 0.1), transparent);
+    animation: shimmer 3s infinite;
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.stat-card {
+    padding: 30px;
+    background: rgba(30, 30, 30, 0.8);
+    border-radius: 15px;
+    border: 1px solid rgba(40, 167, 69, 0.3);
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(40, 167, 69, 0.1) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-10px);
+    border-color: #28a745;
+    box-shadow: 0 10px 30px rgba(40, 167, 69, 0.3);
+}
+
+.stat-card:hover::before {
+    opacity: 1;
+}
+
+.stat-icon {
+    font-size: 3rem;
+    color: #28a745;
+    margin-bottom: 15px;
+    display: inline-block;
+    transition: transform 0.3s;
+}
+
+.stat-card:hover .stat-icon {
+    transform: scale(1.2) rotate(10deg);
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #28a745;
+    margin: 10px 0;
+}
+
+.stat-label {
+    color: #ccc;
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* --- ÖZELLİKLER KARTLARI --- */
+.flip-card-container { 
+    background-color: transparent; 
+    width: 100%; 
+    height: 300px; 
+    perspective: 1000px; 
+    cursor: pointer; 
+    margin-bottom: 30px; 
+}
+
+.flip-card-inner { 
+    position: relative; 
+    width: 100%; 
+    height: 100%; 
+    text-align: center; 
+    transition: transform 0.8s; 
+    transform-style: preserve-3d; 
+    border-radius: 15px; 
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2); 
+}
+
+.flip-card-container.flipped .flip-card-inner { 
+    transform: rotateY(180deg); 
+}
+
+.flip-card-front, .flip-card-back { 
+    position: absolute; 
+    width: 100%; 
+    height: 100%; 
+    -webkit-backface-visibility: hidden; 
+    backface-visibility: hidden; 
+    border-radius: 15px; 
+    display: flex; 
+    flex-direction: column; 
+    justify-content: center; 
+    align-items: center; 
+    padding: 20px; 
+    border: 1px solid #333;
+    transition: border-color 0.3s;
+}
+
+.flip-card-container:hover .flip-card-front,
+.flip-card-container:hover .flip-card-back {
+    border-color: #28a745;
+}
+
+.flip-card-front { 
+    background-color: #1e1e1e; 
+    color: white; 
+}
+
+.flip-card-back { 
+    background-color: #0f3d24; 
+    color: white; 
+    transform: rotateY(180deg); 
+    border-color: #28a745; 
+}
+
+.flip-card-back p { 
+    font-size: 1rem; 
+    line-height: 1.6; 
+    color: #ddd; 
+}
+
+.flip-card-back h4 { 
+    color: #28a745; 
+    margin-bottom: 15px; 
+}
+
+/* --- NASIL ÇALIŞIR BÖLÜMÜ --- */
+.how-it-works {
+    background: #000;
+    position: relative;
+}
+
+.section-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: white;
+    position: relative;
+    display: inline-block;
+    padding-bottom: 15px;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, #28a745, transparent);
+    border-radius: 2px;
+}
+
+.step-card {
+    padding: 30px;
+    background: rgba(30, 30, 30, 0.6);
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+}
+
+.step-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(40, 167, 69, 0.1) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.step-card:hover::before {
+    opacity: 1;
+}
+
+.step-card:hover {
+    transform: translateY(-10px) scale(1.05);
+    border-color: #28a745;
+    box-shadow: 0 15px 40px rgba(40, 167, 69, 0.3);
+}
+
+.step-number {
+    position: absolute;
+    top: -15px;
+    right: -15px;
+    width: 50px;
+    height: 50px;
+    background: #28a745;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: white;
+    box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+}
+
+.step-card i {
+    color: #28a745;
+    transition: transform 0.3s;
+}
+
+.step-card:hover i {
+    transform: scale(1.2) rotate(10deg);
+}
+
+.step-card h5 {
+    color: white;
+    margin: 15px 0 10px 0;
+    font-weight: 700;
+}
+
+.step-card p {
+    color: #ccc;
+    margin: 0;
+}
+
+/* --- YORUMLAR SLIDER --- */
+.testimonials {
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+    overflow: hidden;
+    position: relative;
+}
+
+.testimonial-slider {
+    overflow: hidden;
+    padding: 20px 0;
+}
+
+.testimonial-track {
+    display: flex;
+    gap: 30px;
+    animation: scroll 20s linear infinite;
+}
+
+@keyframes scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+.testimonial-track:hover {
+    animation-play-state: paused;
+}
+
+.testimonial-card {
+    min-width: 350px;
+    background: rgba(30, 30, 30, 0.8);
+    padding: 30px;
+    border-radius: 15px;
+    border: 1px solid rgba(40, 167, 69, 0.3);
+    transition: all 0.3s;
+}
+
+.testimonial-card:hover {
+    transform: translateY(-5px);
+    border-color: #28a745;
+    box-shadow: 0 10px 30px rgba(40, 167, 69, 0.3);
+}
+
+.testimonial-stars {
+    color: #ffc107;
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+}
+
+.testimonial-card p {
+    color: #ddd;
+    font-style: italic;
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.testimonial-author {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.testimonial-author strong {
+    color: #28a745;
+    font-size: 1.1rem;
+}
+
+.testimonial-author span {
+    color: #888;
+    font-size: 0.9rem;
+}
+
+/* --- MASKOT --- */
+#mascot-container { 
+    position: fixed; 
+    top: 10px; 
+    left: 10px; 
+    z-index: 9999; 
+    width: 70px; 
+    height: 70px; 
+    pointer-events: auto; 
+    cursor: pointer; 
+}
+
+.mascot-body { 
+    width: 100%; 
+    height: 100%; 
+    background: #28a745; 
+    border-radius: 50% 50% 45% 45%; 
+    box-shadow: inset -5px -5px 10px rgba(0,0,0,0.2), 2px 2px 10px rgba(0,0,0,0.5); 
+    position: relative; 
+    display: flex; 
+    justify-content: center; 
+    padding-top: 22px; 
+    gap: 6px; 
+    transition: all 0.2s cubic-bezier(0.68, -0.55, 0.27, 1.55); 
+}
+
+.mascot-eye { 
+    width: 18px; 
+    height: 18px; 
+    background: white; 
+    border-radius: 50%; 
+    position: relative; 
+    overflow: hidden; 
+    border: 2px solid #145a2d; 
+    transition: all 0.2s; 
+}
+
+.mascot-pupil { 
+    width: 7px; 
+    height: 7px; 
+    background: #000; 
+    border-radius: 50%; 
+    position: absolute; 
+    top: 50%; 
+    left: 50%; 
+    transform: translate(-50%, -50%); 
+    transition: transform 0.05s linear; 
+}
+
+.mascot-mouth { 
+    position: absolute; 
+    bottom: 15px; 
+    left: 50%; 
+    transform: translateX(-50%); 
+    width: 14px; 
+    height: 6px; 
+    background: #145a2d; 
+    border-radius: 0 0 10px 10px; 
+    transition: all 0.2s; 
+}
+
+#mascot-container.sad .mascot-body { 
+    background: #1e7e34; 
+    transform: translateY(5px); 
+}
+
+#mascot-container.sad .mascot-eye { 
+    border-top-left-radius: 70%; 
+    border-top-right-radius: 70%; 
+    height: 12px; 
+    margin-top: 6px; 
+    background-color: #ddd; 
+}
+
+#mascot-container.sad .mascot-pupil { 
+    top: 70%; 
+}
+
+#mascot-container.sad .mascot-mouth { 
+    width: 10px; 
+    height: 4px; 
+    border-radius: 10px 10px 0 0; 
+    bottom: 12px; 
+    background: #0a3d1c; 
+}
+
+#mascot-container.angry .mascot-body { 
+    background: #dc3545; 
+    animation: shakeAngry 0.5s infinite; 
+}
+
+#mascot-container.angry .mascot-eye { 
+    border-radius: 0; 
+    height: 14px; 
+    margin-top: 5px; 
+    background: #fff; 
+    border: 2px solid #5a0b0b; 
+    border-top: 6px solid #5a0b0b; 
+}
+
+#mascot-container.angry .mascot-pupil { 
+    width: 4px; 
+    height: 4px; 
+    background: #5a0b0b; 
+}
+
+#mascot-container.angry .mascot-mouth { 
+    width: 18px; 
+    height: 4px; 
+    background: #5a0b0b; 
+    border-radius: 5px; 
+    bottom: 18px; 
+}
+
+/* --- YUKARI ÇIK BUTONU --- */
+#scrollTopBtn { 
+    display: none; 
+    position: fixed; 
+    bottom: 20px; 
+    right: 20px; 
+    z-index: 999; 
+    border: none; 
+    outline: none; 
+    background-color: #28a745; 
+    color: white; 
+    cursor: pointer; 
+    padding: 15px; 
+    border-radius: 50%; 
+    font-size: 18px; 
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3); 
+    transition: all 0.3s; 
+}
+
+#scrollTopBtn:hover { 
+    background-color: #218838; 
+    transform: translateY(-5px) rotate(360deg);
+    box-shadow: 0 8px 20px rgba(40, 167, 69, 0.5);
+}
+
+/* --- MODAL STİLLERİ --- */
+.login-modal-content { 
+    background: linear-gradient(145deg, #1a1a1a, #0d0d0d); 
+    border: 1px solid #333; 
+    color: white; 
+    border-radius: 15px; 
+}
+
+.form-control-dark { 
+    background-color: #222; 
+    border: 1px solid #444; 
+    color: white; 
+}
+
+.form-control-dark:focus { 
+    background-color: #333; 
+    color: white; 
+    border-color: #28a745; 
+}
+
+/* --- RESPONSİVE TASARIM --- */
+@media (max-width: 768px) {
+    #mascot-container { 
+        transform: scale(0.7); 
+        transform-origin: top left; 
+        top: 5px; 
+        left: 5px; 
+    }
+    
+    .navbar-brand { 
+        padding-left: 60px; 
+    }
+    
+    .navbar-nav { 
+        gap: 10px; 
+        margin-top: 15px; 
+    }
+    
+    .search-capsule { 
+        flex-direction: column; 
+        border-radius: 20px; 
+        padding: 20px; 
+    }
+    
+    .search-section { 
+        width: 100%; 
+        border-right: none; 
+        
+    }
+}
+/* Otomatik doldurma (Autofill) arka plan rengini düzeltme */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active{
+    /* Kutunun iç rengini (arka planı) zorla koyu yapıyoruz */
+    -webkit-box-shadow: 0 0 0 30px #212529 inset !important;
+    
+    /* Yazı rengini gri/beyaz yapıyoruz */
+    -webkit-text-fill-color: #adb5bd !important;
+    
+    /* Kenar yumuşaklığı */
+    transition: background-color 5000s ease-in-out 0s;
+}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SANTRA - Şifre Değiştir</title>
+    <link rel="icon" type="image/png" href="uploads/halisaha.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="d-flex flex-column min-vh-100 bg-black text-white">
+    <div id="santraSideNavbar"></div>
+    <div id="santraTopNavbar"></div>
+    <div id="santraModals"></div>
+
+    <div class="container py-5" style="max-width:600px;">
+        <h2 class="fw-bold text-success mb-4"><i class="fas fa-key me-2"></i>Şifre Değiştir</h2>
+        <form id="passForm" class="card bg-dark border-secondary p-4">
+            <div class="mb-3"><label class="form-label small text-muted">Mevcut Şifre</label><input type="password" class="form-control bg-black text-white border-secondary" required></div>
+            <div class="mb-3"><label class="form-label small text-muted">Yeni Şifre (Min 8 karakter)</label><input type="password" id="newP1" class="form-control bg-black text-white border-secondary" minlength="8" required></div>
+            <div class="mb-4"><label class="form-label small text-muted">Yeni Şifre (Tekrar)</label><input type="password" id="newP2" class="form-control bg-black text-white border-secondary" minlength="8" required></div>
+            <button type="submit" class="btn btn-success fw-bold">Şifreyi Güncelle</button>
+        </form>
+    </div>
+
+    <div id="santraFooter"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="santra-client.js"></script>
+    <script>
+      SantraApp.mountChrome("profil_sifre");
+      document.getElementById("passForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (document.getElementById("newP1").value !== document.getElementById("newP2").value) {
+          SantraApp.notify("Yeni şifreler eşleşmiyor!", "danger");
+          return;
+        }
+        e.target.reset();
+        SantraApp.notify("Şifreniz başarıyla güncellendi!", "success");
+      });
+    </script>
+</body>
+</html>

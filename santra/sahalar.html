@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SANTRA - Sahalar</title>
+    <link rel="icon" type="image/png" href="uploads/halisaha.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="sahalar.css">
+</head>
+<body class="d-flex flex-column min-vh-100 bg-black text-white">
+    <div id="santraSideNavbar"></div>
+    <div id="santraTopNavbar"></div>
+    <div id="santraModals"></div>
+
+    <div class="container py-5">
+        <h2 class="fw-bold text-success mb-4"><i class="fas fa-futbol me-2"></i>Halı Sahalar</h2>
+
+        <div class="card bg-dark border-secondary p-3 mb-4">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">İl</label>
+                    <select id="filterIl" class="form-select bg-black text-white border-secondary"><option value="">Tüm İller</option></select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">İlçe</label>
+                    <select id="filterIlce" class="form-select bg-black text-white border-secondary"><option value="">Tümü</option></select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small text-muted">Saha / Tip Ara</label>
+                    <input type="text" id="filterQ" class="form-control bg-black text-white border-secondary" placeholder="Saha adı veya kapalı/açık...">
+                </div>
+                <div class="col-md-2">
+                    <button type="button" id="filterReset" class="btn btn-outline-success w-100">Temizle</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4" id="sahalarGrid"></div>
+    </div>
+
+    <div id="santraFooter"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="santra-client.js"></script>
+    <script>
+      (function () {
+        SantraApp.mountChrome("sahalar");
+        const st = SantraApp.getState();
+        const params = new URLSearchParams(window.location.search);
+
+        const fIl = document.getElementById("filterIl");
+        const fIlce = document.getElementById("filterIlce");
+        const fQ = document.getElementById("filterQ");
+        const grid = document.getElementById("sahalarGrid");
+
+        st.iller.forEach((il) => {
+          fIl.innerHTML += `<option value="${il.id}">${SantraApp.esc(il.ad)}</option>`;
+        });
+
+        function fillIlce(ilId, preset) {
+          fIlce.innerHTML = `<option value="">Tümü</option>`;
+          const found = st.iller.find((x) => x.id === ilId);
+          if (found) found.ilceler.forEach((ic) => (fIlce.innerHTML += `<option value="${SantraApp.esc(ic)}">${SantraApp.esc(ic)}</option>`));
+          if (preset) fIlce.value = preset;
+        }
+
+        if (params.get("il")) { fIl.value = params.get("il"); fillIlce(params.get("il"), params.get("ilce")); }
+        if (params.get("q")) fQ.value = params.get("q");
+
+        const ALL_SLOTS = ["17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"];
+        const today = new Date().toISOString().slice(0, 10);
+
+        function render() {
+          const cur = SantraApp.getState();
+          const ilVal = fIl.value;
+          const ilceVal = fIlce.value;
+          const qVal = fQ.value.trim().toLowerCase();
+
+          const list = cur.sahalar.filter((s) => {
+            if (ilVal && s.il_id !== ilVal) return false;
+            if (ilceVal && s.ilce !== ilceVal) return false;
+            if (qVal && !(s.ad + " " + s.tip + " " + s.il_adi + " " + s.ilce).toLowerCase().includes(qVal)) return false;
+            return true;
+          });
+
+          if (list.length === 0) {
+            grid.innerHTML = `<div class="col-12"><div class="alert alert-dark border-secondary text-center">Aradığınız kriterlere uygun saha bulunamadı.</div></div>`;
+            return;
+          }
+
+          grid.innerHTML = list.map((s) => {
+            const isFav = cur.favoriler.includes(s.id);
+            const booked = new Set([
+              ...s.doluSaatler,
+              ...cur.rezervasyonlar.filter((r) => r.saha_id === s.id && r.durum !== "İptal Edildi").map((r) => r.saat),
+            ]);
+            return `
+              <div class="col-lg-6">
+                <div class="card bg-dark border-secondary h-100 overflow-hidden">
+                  <div class="position-relative">
+                    <img src="${SantraApp.esc(s.resim)}" alt="${SantraApp.esc(s.ad)}" class="w-100" style="height:220px;object-fit:cover;">
+                    <span class="badge bg-success position-absolute top-0 end-0 m-3 fs-6">${s.fiyat} ₺ / saat</span>
+                    <button type="button" class="btn btn-sm ${isFav ? "btn-danger" : "btn-dark"} position-absolute top-0 start-0 m-3 fav-btn" data-fav-id="${s.id}" title="Favorilere Ekle">
+                      <i class="fas fa-heart"></i>
+                    </button>
+                  </div>
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                      <div>
+                        <h4 class="card-title text-white mb-0">${SantraApp.esc(s.ad)}</h4>
+                        <small class="text-success"><i class="fas fa-map-marker-alt me-1"></i>${SantraApp.esc(s.il_adi)} / ${SantraApp.esc(s.ilce)} · ${SantraApp.esc(s.tip)}</small>
+                      </div>
+                      <span class="text-warning fw-bold">★ ${s.puan}</span>
+                    </div>
+                    <div class="mb-3">
+                      ${s.ozellikler.map((o) => `<span class="badge bg-black border border-secondary text-light me-1 mb-1">${SantraApp.esc(o)}</span>`).join("")}
+                    </div>
+
+                    <div id="adim-saat-${s.id}">
+                      <div class="mb-2 d-flex align-items-center gap-2">
+                        <label class="small text-muted mb-0">Tarih:</label>
+                        <input type="date" id="tarih-${s.id}" value="${today}" class="form-control form-control-sm bg-black text-white border-secondary" style="max-width:170px;">
+                      </div>
+                      <div class="small text-muted mb-2">Müsait Saat Seçiniz:</div>
+                      <div class="d-flex flex-wrap gap-2">
+                        ${ALL_SLOTS.map((saat) =>
+                          booked.has(saat)
+                            ? `<button type="button" class="btn btn-sm btn-outline-secondary" disabled>${saat} (Dolu)</button>`
+                            : `<button type="button" class="btn btn-sm btn-outline-success slot-pick-btn" data-saha="${s.id}" data-saat="${saat}">${saat}</button>`
+                        ).join("")}
+                      </div>
+                    </div>
+
+                    <div id="adim-ekipman-${s.id}" style="display:none;" class="mt-2 p-3 rounded bg-black border border-success">
+                      <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-success fw-bold">Seçilen Saat: <span id="goster-saat-${s.id}"></span></span>
+                        <button type="button" class="btn btn-sm btn-outline-light back-slot-btn" data-saha="${s.id}">← Saat Değiştir</button>
+                      </div>
+                      <div class="small text-muted mb-2">Ekipman Ekle (İsteğe Bağlı):</div>
+                      ${cur.ekipmanlar.map((eq) => `
+                        <div class="form-check">
+                          <input class="form-check-input eq-chk-${s.id}" type="checkbox" value="${eq.id}" data-fiyat="${eq.fiyat}" data-ad="${SantraApp.esc(eq.ad)}" id="eq-${s.id}-${eq.id}">
+                          <label class="form-check-label small" for="eq-${s.id}-${eq.id}">${SantraApp.esc(eq.ad)} (+${eq.fiyat} ₺)</label>
+                        </div>
+                      `).join("")}
+                      <button type="button" class="btn btn-success w-100 fw-bold mt-3 go-pay-btn" data-saha="${s.id}">Ödemeye Geç →</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          grid.querySelectorAll(".fav-btn").forEach((b) => {
+            b.addEventListener("click", () => {
+              const id = Number(b.getAttribute("data-fav-id"));
+              const s2 = SantraApp.getState();
+              if (s2.favoriler.includes(id)) {
+                s2.favoriler = s2.favoriler.filter((x) => x !== id);
+                SantraApp.notify("Favorilerden çıkarıldı.", "secondary");
+              } else {
+                s2.favoriler.push(id);
+                SantraApp.notify("Favorilere eklendi ♥", "success");
+              }
+              SantraApp.saveState(s2);
+              render();
+            });
+          });
+
+          grid.querySelectorAll(".slot-pick-btn").forEach((b) => {
+            b.addEventListener("click", () => {
+              const sid = b.getAttribute("data-saha");
+              const saat = b.getAttribute("data-saat");
+              document.getElementById("adim-saat-" + sid).style.display = "none";
+              document.getElementById("adim-ekipman-" + sid).style.display = "block";
+              document.getElementById("goster-saat-" + sid).textContent = saat;
+              document.getElementById("adim-ekipman-" + sid).setAttribute("data-selected-saat", saat);
+            });
+          });
+
+          grid.querySelectorAll(".back-slot-btn").forEach((b) => {
+            b.addEventListener("click", () => {
+              const sid = b.getAttribute("data-saha");
+              document.getElementById("adim-ekipman-" + sid).style.display = "none";
+              document.getElementById("adim-saat-" + sid).style.display = "block";
+            });
+          });
+
+          grid.querySelectorAll(".go-pay-btn").forEach((b) => {
+            b.addEventListener("click", () => {
+              const sid = Number(b.getAttribute("data-saha"));
+              const saat = document.getElementById("adim-ekipman-" + sid).getAttribute("data-selected-saat");
+              const tarih = document.getElementById("tarih-" + sid).value || today;
+              const saha = SantraApp.getState().sahalar.find((x) => x.id === sid);
+              const eqs = [];
+              let extra = 0;
+              document.querySelectorAll(".eq-chk-" + sid + ":checked").forEach((c) => {
+                eqs.push(c.getAttribute("data-ad"));
+                extra += Number(c.getAttribute("data-fiyat"));
+              });
+              sessionStorage.setItem("santra_pending_order", JSON.stringify({
+                saha_id: sid,
+                saha_adi: saha.ad,
+                tarih,
+                saat,
+                ekipmanlar: eqs,
+                tutar: saha.fiyat + extra,
+              }));
+              window.location.href = "odeme.html";
+            });
+          });
+        }
+
+        fIl.addEventListener("change", () => { fillIlce(fIl.value, ""); render(); });
+        fIlce.addEventListener("change", render);
+        fQ.addEventListener("input", render);
+        document.getElementById("filterReset").addEventListener("click", () => { fIl.value = ""; fillIlce("", ""); fQ.value = ""; render(); });
+
+        render();
+      })();
+    </script>
+</body>
+</html>
