@@ -202,6 +202,12 @@
       const val = path.reduce((acc, k) => (acc ? acc[k] : ""), ui);
       if (val) el.textContent = val;
     });
+
+    document.querySelectorAll("[data-tooltip-key]").forEach((el) => {
+      const path = el.getAttribute("data-tooltip-key").split(".");
+      const val = path.reduce((acc, k) => (acc ? acc[k] : ""), ui);
+      if (val) el.setAttribute("data-tooltip", val);
+    });
   }
 
   function parseHash() {
