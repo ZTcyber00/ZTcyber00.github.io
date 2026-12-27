@@ -23,9 +23,12 @@ from app.camera_routes import (
 )
 from app.config import BASE_DIR, get_or_create_pairing_token
 from app.controls import (
+    cancel_power_action,
     get_primary_mac_address,
     lock_workstation,
+    reboot_workstation,
     send_media_key,
+    shutdown_workstation,
     sleep_workstation,
     turn_off_monitors,
     wake_display,
@@ -45,7 +48,7 @@ from app.media_sessions import control_media_session, list_media_sessions
 from app.phone_control import CAPTURES_DIR, list_adb_devices, save_phone_screenshot_png
 from app.phone_routes import handle_phone_screen_ws, router as phone_router
 from app.screen_stream import capture_screen_jpeg
-from app.telemetry import collect_system_telemetry
+from app.telemetry import collect_full_system_info, collect_system_telemetry
 from app.transfer_routes import router as transfer_router
 
 PAIRING_TOKEN = get_or_create_pairing_token()
@@ -56,6 +59,12 @@ _phone_notifications: deque[dict[str, str]] = deque(maxlen=40)
 
 def _show_windows_balloon(app_name: str, title: str, text: str) -> None:
     if platform.system() != "Windows":
+        import shutil as _shutil
+        if _shutil.which("notify-send"):
+            try:
+                subprocess.Popen(["notify-send", f"{app_name}: {title}".strip(": ")[:80], (text or "Yeni telefon bildirimi")[:200]])
+            except Exception:
+                pass
         return
     safe_title = f"{app_name}: {title}".strip(": ")[:63].replace("'", "''")
     safe_text = (text or "Yeni telefon bildirimi")[:200].replace("'", "''")
@@ -157,6 +166,11 @@ def system_status() -> dict:
     return collect_system_telemetry()
 
 
+@app.get("/api/v1/system/specs", dependencies=[Depends(require_token)])
+async def system_specs(refresh: bool = Query(default=False)) -> dict:
+    return await asyncio.to_thread(collect_full_system_info, refresh)
+
+
 class PhoneDesktopLaunchRequest(BaseModel):
     turn_screen_off: bool = False
     record: bool = False
@@ -183,8 +197,12 @@ async def phone_screenshot_to_pc() -> dict[str, str]:
 @app.post("/api/v1/phone/open-captures", dependencies=[Depends(require_token)])
 def phone_open_captures() -> dict[str, str]:
     import os
+    import shutil as _shutil
     CAPTURES_DIR.mkdir(parents=True, exist_ok=True)
-    os.startfile(str(CAPTURES_DIR))
+    if platform.system() == "Windows":
+        os.startfile(str(CAPTURES_DIR))
+    elif _shutil.which("xdg-open"):
+        subprocess.Popen(["xdg-open", str(CAPTURES_DIR)])
     return {"status": "ok", "folder": str(CAPTURES_DIR)}
 
 
@@ -232,6 +250,48 @@ def session_sleep() -> dict[str, str]:
     _log_security_event("Uyku Modu", "PC uyku moduna alınıyor")
     sleep_workstation()
     return {"status": "ok", "action": "sleep"}
+
+
+class PowerActionRequest(BaseModel):
+    delay_seconds: int = 3
+
+
+@app.post("/api/v1/session/shutdown", dependencies=[Depends(require_token)])
+def session_shutdown(payload: PowerActionRequest | None = None) -> dict:
+    delay = payload.delay_seconds if payload is not None else 3
+    actual_delay = shutdown_workstation(delay_seconds=delay)
+    _log_security_event("Bilgisayar Kapatılıyor", f"{actual_delay} sn içinde tam kapatma")
+    return {
+        "status": "ok",
+        "action": "shutdown",
+        "delay_seconds": actual_delay,
+        "message": f"Bilgisayar {actual_delay} saniye içinde tamamen kapatılıyor.",
+    }
+
+
+@app.post("/api/v1/session/reboot", dependencies=[Depends(require_token)])
+def session_reboot(payload: PowerActionRequest | None = None) -> dict:
+    delay = payload.delay_seconds if payload is not None else 3
+    actual_delay = reboot_workstation(delay_seconds=delay)
+    _log_security_event("Yeniden Başlatılıyor", f"{actual_delay} sn içinde yeniden başlatma")
+    return {
+        "status": "ok",
+        "action": "reboot",
+        "delay_seconds": actual_delay,
+        "message": f"Bilgisayar {actual_delay} saniye içinde yeniden başlatılıyor.",
+    }
+
+
+@app.post("/api/v1/session/shutdown/cancel", dependencies=[Depends(require_token)])
+def session_shutdown_cancel() -> dict:
+    cancelled = cancel_power_action()
+    if cancelled:
+        _log_security_event("Kapatma İptal Edildi", "Zamanlanmış güç işlemi durduruldu")
+    return {
+        "status": "ok",
+        "cancelled": cancelled,
+        "message": "Kapatma işlemi iptal edildi." if cancelled else "Bekleyen kapatma işlemi yok.",
+    }
 
 
 @app.get("/api/v1/system/network-info", dependencies=[Depends(require_token)])

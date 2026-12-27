@@ -169,9 +169,9 @@
     },
     {
       keywords: ["tasyc", "android", "apk", "companion", "obs", "kamera", "camera", "scrcpy", "telefon"],
-      tr: "Tasyc, PC–Android kontrol merkezi. FastAPI servisi (port 8765), OBS sanal kamera, scrcpy/ADB ekran kontrolü, dosya transferi ve bağımsız Android APK (Tasyc-Release.apk) içeriyor.",
-      en: "Tasyc is a PC–Android companion suite: FastAPI service (port 8765), OBS Virtual Camera, scrcpy/ADB mirroring, file transfer, and a standalone Android APK.",
-      action: { tr: "Tasyc Sayfasına Git →", en: "Inspect Tasyc →", hash: "#project/tasyc" },
+      tr: "Tasyc v2.0, Linux ve Windows uyumlu PC–Android kontrol merkezidir. Yeni Kotlin + Jetpack Compose Android uygulaması (Tasyc-Release.apk), canlı masaüstü izleme + fare/klavye, PC & Telefon donanım özellikleri, onaylı PC kapatma, kablosuz kamera/OBS, scrcpy/ADB ve çift yönlü dosya/pano transferi içeriyor.",
+      en: "Tasyc v2.0 is a cross-platform Linux & Windows PC–Android control suite with a rebuilt Kotlin + Jetpack Compose Android APK, live desktop mirror + touchpad/keyboard, PC & Phone hardware specs, confirmed PC shutdown, wireless camera/OBS, scrcpy/ADB, and file/clipboard transfer.",
+      action: { tr: "Tasyc v2.0 Sayfasına Git →", en: "Inspect Tasyc v2.0 →", hash: "#project/tasyc" },
     },
     {
       keywords: ["oyun", "game", "park", "macera", "three", "electron", "3d", "glb", "race", "marble"],

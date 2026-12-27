@@ -3,14 +3,20 @@ from __future__ import annotations
 import asyncio
 import ctypes
 import os
+import platform
 import re
-from ctypes import wintypes
+import shutil
+import subprocess
 from datetime import datetime
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Query, Request, status
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
+
+IS_WINDOWS = platform.system() == "Windows"
+if IS_WINDOWS:
+    from ctypes import wintypes
 
 router = APIRouter()
 
@@ -35,8 +41,7 @@ def _unique_target(directory: Path, filename: str) -> Path:
     candidate = directory / filename
     if not candidate.exists():
         return candidate
-    stem = candidate.stem
-    suffix = candidate.suffix
+    stem, suffix = candidate.stem, candidate.suffix
     counter = 1
     while True:
         alt = directory / f"{stem}_{counter}{suffix}"
@@ -45,19 +50,28 @@ def _unique_target(directory: Path, filename: str) -> Path:
         counter += 1
 
 
-def _get_windows_clipboard_text() -> str:
+def _get_clipboard_text() -> str:
+    if not IS_WINDOWS:
+        if shutil.which("wl-paste"):
+            r = subprocess.run(["wl-paste", "--no-newline"], capture_output=True, text=True, timeout=3)
+            if r.returncode == 0:
+                return r.stdout
+        try:
+            r = subprocess.run(
+                ["python3", "-c", "import tkinter as tk; r=tk.Tk(); r.withdraw(); print(r.clipboard_get()); r.destroy()"],
+                capture_output=True, text=True, timeout=3,
+            )
+            return r.stdout.strip()
+        except Exception:
+            return ""
+
     user32 = ctypes.windll.user32
     kernel32 = ctypes.windll.kernel32
-    user32.OpenClipboard.argtypes = [wintypes.HWND]
-    user32.OpenClipboard.restype = wintypes.BOOL
-    user32.GetClipboardData.argtypes = [wintypes.UINT]
-    user32.GetClipboardData.restype = wintypes.HANDLE
-    user32.CloseClipboard.argtypes = []
-    user32.CloseClipboard.restype = wintypes.BOOL
-    kernel32.GlobalLock.argtypes = [wintypes.HGLOBAL]
-    kernel32.GlobalLock.restype = ctypes.c_void_p
-    kernel32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
-    kernel32.GlobalUnlock.restype = wintypes.BOOL
+    user32.OpenClipboard.argtypes = [wintypes.HWND]; user32.OpenClipboard.restype = wintypes.BOOL
+    user32.GetClipboardData.argtypes = [wintypes.UINT]; user32.GetClipboardData.restype = wintypes.HANDLE
+    user32.CloseClipboard.argtypes = []; user32.CloseClipboard.restype = wintypes.BOOL
+    kernel32.GlobalLock.argtypes = [wintypes.HGLOBAL]; kernel32.GlobalLock.restype = ctypes.c_void_p
+    kernel32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]; kernel32.GlobalUnlock.restype = wintypes.BOOL
 
     if not user32.OpenClipboard(None):
         return ""
@@ -76,23 +90,31 @@ def _get_windows_clipboard_text() -> str:
         user32.CloseClipboard()
 
 
-def _set_windows_clipboard_text(text: str) -> None:
+def _set_clipboard_text(text: str) -> None:
+    if not IS_WINDOWS:
+        if shutil.which("wl-copy"):
+            subprocess.run(["wl-copy"], input=text.encode("utf-8"), timeout=3, check=False)
+            return
+        helper = (
+            "import sys, time, tkinter as tk\n"
+            "r = tk.Tk(); r.withdraw(); r.clipboard_clear(); r.clipboard_append(sys.argv[1]); r.update()\n"
+            "end = time.time() + 1.2\n"
+            "while time.time() < end:\n"
+            "    r.update(); time.sleep(0.03)\n"
+            "r.destroy()\n"
+        )
+        subprocess.Popen(["python3", "-c", helper, text])
+        return
+
     user32 = ctypes.windll.user32
     kernel32 = ctypes.windll.kernel32
-    user32.OpenClipboard.argtypes = [wintypes.HWND]
-    user32.OpenClipboard.restype = wintypes.BOOL
-    user32.EmptyClipboard.argtypes = []
-    user32.EmptyClipboard.restype = wintypes.BOOL
-    user32.SetClipboardData.argtypes = [wintypes.UINT, wintypes.HANDLE]
-    user32.SetClipboardData.restype = wintypes.HANDLE
-    user32.CloseClipboard.argtypes = []
-    user32.CloseClipboard.restype = wintypes.BOOL
-    kernel32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
-    kernel32.GlobalAlloc.restype = wintypes.HGLOBAL
-    kernel32.GlobalLock.argtypes = [wintypes.HGLOBAL]
-    kernel32.GlobalLock.restype = ctypes.c_void_p
-    kernel32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
-    kernel32.GlobalUnlock.restype = wintypes.BOOL
+    user32.OpenClipboard.argtypes = [wintypes.HWND]; user32.OpenClipboard.restype = wintypes.BOOL
+    user32.EmptyClipboard.argtypes = []; user32.EmptyClipboard.restype = wintypes.BOOL
+    user32.SetClipboardData.argtypes = [wintypes.UINT, wintypes.HANDLE]; user32.SetClipboardData.restype = wintypes.HANDLE
+    user32.CloseClipboard.argtypes = []; user32.CloseClipboard.restype = wintypes.BOOL
+    kernel32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]; kernel32.GlobalAlloc.restype = wintypes.HGLOBAL
+    kernel32.GlobalLock.argtypes = [wintypes.HGLOBAL]; kernel32.GlobalLock.restype = ctypes.c_void_p
+    kernel32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]; kernel32.GlobalUnlock.restype = wintypes.BOOL
 
     encoded = (text + "\0").encode("utf-16-le")
     if not user32.OpenClipboard(None):
@@ -117,21 +139,18 @@ def _set_windows_clipboard_text(text: str) -> None:
 
 @router.get("/api/v1/clipboard")
 async def get_clipboard() -> dict[str, str]:
-    text = await asyncio.to_thread(_get_windows_clipboard_text)
+    text = await asyncio.to_thread(_get_clipboard_text)
     return {"text": text}
 
 
 @router.post("/api/v1/clipboard")
 async def set_clipboard(payload: ClipboardPayload) -> dict:
-    await asyncio.to_thread(_set_windows_clipboard_text, payload.text)
+    await asyncio.to_thread(_set_clipboard_text, payload.text)
     return {"status": "ok", "length": len(payload.text)}
 
 
 @router.post("/api/v1/files/upload")
-async def upload_file_to_pc(
-    request: Request,
-    filename: str = Query(...),
-) -> dict:
+async def upload_file_to_pc(request: Request, filename: str = Query(...)) -> dict:
     TRANSFER_DIR.mkdir(parents=True, exist_ok=True)
     safe_name = _safe_filename(filename)
     target = _unique_target(TRANSFER_DIR, safe_name)
@@ -141,12 +160,7 @@ async def upload_file_to_pc(
             if chunk:
                 out_file.write(chunk)
                 total_bytes += len(chunk)
-    return {
-        "status": "ok",
-        "filename": target.name,
-        "size": total_bytes,
-        "path": str(target),
-    }
+    return {"status": "ok", "filename": target.name, "size": total_bytes, "path": str(target)}
 
 
 @router.get("/api/v1/files/list")
@@ -156,13 +170,7 @@ def list_pc_transfer_files() -> dict:
     for item in TRANSFER_DIR.iterdir():
         if item.is_file():
             stat = item.stat()
-            entries.append(
-                {
-                    "name": item.name,
-                    "size": stat.st_size,
-                    "modified": int(stat.st_mtime),
-                }
-            )
+            entries.append({"name": item.name, "size": stat.st_size, "modified": int(stat.st_mtime)})
     entries.sort(key=lambda e: e["modified"], reverse=True)
     return {"folder": str(TRANSFER_DIR), "files": entries[:50]}
 
@@ -179,5 +187,8 @@ def download_pc_transfer_file(filename: str = Query(...)) -> FileResponse:
 @router.post("/api/v1/files/open-folder")
 def open_transfer_folder() -> dict[str, str]:
     TRANSFER_DIR.mkdir(parents=True, exist_ok=True)
-    os.startfile(str(TRANSFER_DIR))
+    if IS_WINDOWS:
+        os.startfile(str(TRANSFER_DIR))
+    elif shutil.which("xdg-open"):
+        subprocess.Popen(["xdg-open", str(TRANSFER_DIR)])
     return {"status": "ok", "folder": str(TRANSFER_DIR)}
