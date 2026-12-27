@@ -133,9 +133,15 @@
     },
     {
       keywords: ["proje", "projeler", "projelerini", "projects", "github", "repo", "neler yapti", "uygulama"],
-      tr: "Şu an vitrinde 5 aktif proje var:\n• wifiway (Wi-Fi tarama & güvenlik test TUI aracı)\n• Wireshark PCAP Analyzer (Scapy + PySide6 + ML trafik analiz aracı)\n• Tasyc (PC–Android kontrol, kamera/OBS ve APK)\n• Park Macera Studio (Three.js + Electron 3D oyun)\n• MultiNetAttack (Aircrack-ng çoklu ağ otomasyonu)\nHepsinin kaynak dosyalarını siteden okuyup ZIP/APK indirebilirsin.",
-      en: "There are 5 active projects showcased:\n• wifiway (Linux Wi-Fi security & analysis TUI)\n• Wireshark PCAP Analyzer (Scapy + PySide6 + ML traffic analyzer)\n• Tasyc (PC–Android companion, OBS cam & APK)\n• Park Macera Studio (Three.js + Electron 3D game)\n• MultiNetAttack (Aircrack-ng automation)\nYou can inspect source files and download ZIP/APK right here.",
+      tr: "Şu an vitrinde 8 aktif proje var:\n• Zero (Electron + Gemini Live 1 + OCR yapay zeka sesli masaüstü asistanı)\n• wifiway (Wi-Fi tarama & güvenlik test TUI aracı)\n• Wireshark PCAP Analyzer (Scapy + PySide6 + ML trafik analiz aracı)\n• SANTRA (PHP + MySQL halı saha platformu)\n• OFP (Kotlin Android müzik & farkındalık uygulaması)\n• Tasyc (PC–Android kontrol, kamera/OBS ve APK)\n• Park Macera Studio (Three.js + Electron 3D oyun)\n• MultiNetAttack (Aircrack-ng çoklu ağ otomasyonu)\nHepsinin kaynak dosyalarını siteden okuyup ZIP/APK indirebilirsin.",
+      en: "There are 8 active projects showcased:\n• Zero (Electron + Gemini Live 1 + OCR AI voice desktop assistant)\n• wifiway (Linux Wi-Fi security & analysis TUI)\n• Wireshark PCAP Analyzer (Scapy + PySide6 + ML traffic analyzer)\n• SANTRA (PHP + MySQL pitch booking platform)\n• OFP (Kotlin Android music & awareness app)\n• Tasyc (PC–Android companion, OBS cam & APK)\n• Park Macera Studio (Three.js + Electron 3D game)\n• MultiNetAttack (Aircrack-ng automation)\nYou can inspect source files and download ZIP/APK right here.",
       action: { tr: "Projelerimi Aç →", en: "Open Projects →", hash: "#projects" },
+    },
+    {
+      keywords: ["zero", "sesli", "asistan", "gemini", "voice", "uinput", "ocr", "wayland"],
+      tr: "Zero, Taha'nın geliştirdiği Electron + Node.js + Python tabanlı yapay zeka sesli masaüstü asistanıdır. Gemini Live 1 (WebRTC) ve yüksek kotalı Akıllı Mod (Gemini 2.5 Flash + Türkçe Neural TTS), 31 araç, Türkçe OCR + ızgara görüşlü ekran tıklama, tarayıcı sekme kontrolü ve taşınabilir kurulum (Linux/Windows/macOS) içerir.",
+      en: "Zero is Taha's cross-platform Electron + Node.js + Python AI voice desktop assistant powered by Gemini Live 1 (WebRTC) and high-quota Smart Mode (Gemini 2.5 Flash + Neural TTS), with 31 tools, Turkish OCR + grid vision clicking, browser tab control, and portable installers.",
+      action: { tr: "Zero Projesini İncele →", en: "Inspect Zero →", hash: "#project/zero" },
     },
     {
       keywords: ["wifiway", "wifi", "handshake", "deauth", "evil twin", "pmkid", "wps", "nmap"],

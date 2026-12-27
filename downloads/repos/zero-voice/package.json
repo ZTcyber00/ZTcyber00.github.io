@@ -1,0 +1,26 @@
+{
+  "name": "zero-voice",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "description": "Zero — Gemini Live 1 & Gemini 2.5 Flash Masaüstü Sesli Kontrol Merkezi",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "desktop": "electron --no-sandbox .",
+    "server": "node server/index.js",
+    "client": "vite",
+    "build": "vite build",
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.11.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "msedge-tts": "^2.0.4"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "vite": "^6.2.0"
+  }
+}

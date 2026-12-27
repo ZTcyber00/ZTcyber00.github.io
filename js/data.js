@@ -36,7 +36,7 @@ window.SITE_DATA = {
         featuredTitle: "Öne Çıkan Projeler",
         featuredAll: "Tüm Projeler →",
         stats: [
-          { value: "7", label: "Aktif Proje" },
+          { value: "8", label: "Aktif Proje" },
           { value: "3", label: "Siber Güvenlik Sertifikası" },
           { value: "Staj", label: "Bingöl Valiliği Bilgi İşlem" },
           { value: "2024–28", label: "Fırat Üniversitesi" },
@@ -44,8 +44,8 @@ window.SITE_DATA = {
         terminalTitle: "zerotrace@kali:~",
         terminalLines: [
           { cmd: "whoami", out: "Taha Yasin Aksin (ZeroTrace) — Dijital Adli Bilişim Müh." },
-          { cmd: "cat focus.txt", out: "Ağ Güvenliği · Adli Bilişim · Linux · Python · Scapy" },
-          { cmd: "ls ~/projects/", out: "wifiway/   wireshark-pcap-analyzer/   ofp/   santra/   tasyc/   park-macera-studio/   MultiNetAttack/" },
+          { cmd: "cat focus.txt", out: "Ağ Güvenliği · Adli Bilişim · Linux · Python · Yapay Zeka" },
+          { cmd: "ls ~/projects/", out: "zero/   wifiway/   wireshark-pcap-analyzer/   ofp/   santra/   tasyc/   park-macera-studio/   MultiNetAttack/" },
         ],
       },
       about: {
@@ -220,7 +220,7 @@ window.SITE_DATA = {
         featuredTitle: "Featured Projects",
         featuredAll: "All Projects →",
         stats: [
-          { value: "7", label: "Active Projects" },
+          { value: "8", label: "Active Projects" },
           { value: "3", label: "Cybersecurity Certs" },
           { value: "Intern", label: "Bingöl Gov. IT Dept." },
           { value: "2024–28", label: "Fırat University" },
@@ -228,8 +228,8 @@ window.SITE_DATA = {
         terminalTitle: "zerotrace@kali:~",
         terminalLines: [
           { cmd: "whoami", out: "Taha Yasin Aksin (ZeroTrace) — Digital Forensics Eng." },
-          { cmd: "cat focus.txt", out: "Network Security · Digital Forensics · Linux · Python · Scapy" },
-          { cmd: "ls ~/projects/", out: "wifiway/   wireshark-pcap-analyzer/   ofp/   santra/   tasyc/   park-macera-studio/   MultiNetAttack/" },
+          { cmd: "cat focus.txt", out: "Network Security · Digital Forensics · Linux · Python · AI" },
+          { cmd: "ls ~/projects/", out: "zero/   wifiway/   wireshark-pcap-analyzer/   ofp/   santra/   tasyc/   park-macera-studio/   MultiNetAttack/" },
         ],
       },
       about: {
@@ -384,6 +384,100 @@ window.SITE_DATA = {
   },
 
   projects: [
+    {
+      id: "zero",
+      name: "Zero — AI Sesli Masaüstü Asistanı",
+      featured: true,
+      hidden: false,
+      category: "system",
+      status: "active",
+      language: "Electron / Node.js / Python",
+      license: "MIT",
+      updated: "2026-12",
+      repoUrl: "https://github.com/ZTcyber00/Zero",
+      zipUrl: "downloads/zips/zero-voice.zip",
+      sha256: "4b2fa06b28121b3825ec8373f34a7e3e91047d3ad784d07a12ec9d8049de9971",
+      apkUrl: null,
+      files: [
+        { name: "KURULUM.md", path: "downloads/repos/zero-voice/KURULUM.md", size: "3.8 KB" },
+        { name: "README.md", path: "downloads/repos/zero-voice/README.md", size: "2.2 KB" },
+        { name: "package.json", path: "downloads/repos/zero-voice/package.json", size: "644 B" },
+        { name: "main.cjs", path: "downloads/repos/zero-voice/main.cjs", size: "9.4 KB" },
+        { name: "platform.js", path: "downloads/repos/zero-voice/platform.js", size: "31 KB" },
+        { name: "linux_uinput.py", path: "downloads/repos/zero-voice/linux_uinput.py", size: "16 KB" },
+        { name: "screen_vision.py", path: "downloads/repos/zero-voice/screen_vision.py", size: "9.2 KB" },
+        { name: "wayland_screen.py", path: "downloads/repos/zero-voice/wayland_screen.py", size: "13 KB" },
+      ],
+      tags: ["Electron", "Gemini Live 1", "Wayland uinput", "Turkish OCR", "Neural TTS"],
+      summary: {
+        tr: "Bilgisayarı tamamen sesle kontrol eden, ekranı görüp OCR + ızgara görüşle tıklayan, 31 araçlı çapraz platform (Linux/Windows/macOS) Electron yapay zeka masaüstü asistanı.",
+        en: "Cross-platform Electron AI voice desktop assistant with 31 system/browser/security tools, Gemini Live 1 WebRTC + high-quota Smart Mode, Wayland kernel uinput, and hybrid OCR + grid vision clicking.",
+      },
+      purpose: {
+        tr: "Günlük bilgisayar kullanımı, tarayıcı sekme yönetimi, YouTube/medya kontrolü, pencere geçişi, not/görev/hafıza takibi, görsel oluşturma ve siber güvenlik hızlı kontrollerini tamamen doğal Türkçe sesli komutlarla yöneten; herhangi bir bilgisayara tek komutla kurulabilen taşınabilir bir masaüstü yapay zeka asistanı geliştirmek amacıyla üretildi.",
+        en: "Built as a portable, single-command installable desktop AI voice assistant capable of full natural Turkish voice control over applications, browser tabs, screen clicking, media, notes/memory, image generation, and quick security checks across Linux, Windows, and macOS.",
+      },
+      features: {
+        tr: [
+          "Çift Yapay Zeka Motoru: Gemini Live 1 (gerçek zamanlı WebRTC ses) + yüksek kotalı Akıllı Kotasız Mod (Gemini 2.5 Flash + 24 kHz Türkçe Neural TTS)",
+          "Hibrit Ekran Görüşü & Tıklama: Yerel Türkçe OCR (Tesseract) + 10×10 koordinat ızgaralı Gemini Vision + çift sanal Linux /dev/uinput çekirdek sürücüsü",
+          "Kalıcı İzinli Wayland Ekran Akışı: xdg-desktop-portal ScreenCast v5 (persist_mode=2) sayesinde tek seferlik onay sonrası bilgisayar yeniden başlasa bile izin sormaz",
+          "31 Entegre Araç: Tarayıcı sekme kontrolü (yeni/önceki/kapat/geri), GNOME Dock & XWayland pencere geçişi, YouTube oynatma, Türkçe klavye yazma, yapay zeka resim üretimi, açık port/hash/DNS taraması ve çoklu sohbet hafızası",
+          "Sürüklenebilir & Kapatılabilir Yüzen Küre, sistem tepsisi, Alt+Space kısayolu ve PC açılışında otomatik sessiz başlatma",
+          "Tam Taşınabilir Kurulum: Linux/macOS için kurulum.sh, Windows için kurulum.bat ve temiz .env.example şablonu",
+        ],
+        en: [
+          "Dual AI Engine: Gemini Live 1 (real-time WebRTC audio) + high-quota Smart Mode (Gemini 2.5 Flash + 24 kHz Neural TTS with automatic fallback)",
+          "Hybrid Screen Vision & Clicking: Local Turkish+English Tesseract OCR + 10×10 gridded Gemini Vision + persistent dual Linux /dev/uinput kernel input driver",
+          "Zero-Prompt Persistent Wayland Capture: Uses xdg-desktop-portal ScreenCast v5 restore tokens so permissions persist silently across reboots",
+          "31 Built-in Tools: Browser tab control, GNOME Dock & XWayland window switching, YouTube playback, UTF-8 typing, AI image generation, open-port/hash/DNS security ops, and persistent multi-chat memory",
+          "Draggable & closable floating desktop orb, system tray, Alt+Space global shortcut, and silent OS startup autostart",
+          "Portable Cross-Platform Setup: One-step installers for Linux/macOS (kurulum.sh) and Windows (kurulum.bat) with clean .env.example configuration",
+        ],
+      },
+      tech: [
+        "Electron 35",
+        "Node.js & Express",
+        "Vite 6",
+        "Gemini Live 1 (v1beta WebRTC)",
+        "Gemini 2.5 Flash & Image Gen",
+        "Edge Neural TTS (tr-TR)",
+        "Python 3 (/dev/uinput)",
+        "Tesseract OCR & Pillow",
+        "GStreamer PipeWire Portal",
+        "systemd User Service",
+      ],
+      requirements: {
+        tr: "Node.js 18+, Python 3 (Linux'ta /dev/uinput ve opsiyonel tesseract-ocr), Google AI Studio GEMINI_API_KEY (ücretsiz anahtar yeterlidir).",
+        en: "Node.js 18+, Python 3 (with /dev/uinput & optional tesseract-ocr on Linux), and a Google AI Studio GEMINI_API_KEY.",
+      },
+      steps: [
+        {
+          title: { tr: "1. Paketi indir veya depoyu klonla", en: "1. Download the ZIP or clone the repository" },
+          cmd: "git clone https://github.com/ZTcyber00/Zero.git\ncd Zero",
+        },
+        {
+          title: { tr: "2. Otomatik kurulumu çalıştır (API anahtarını sorar)", en: "2. Run the one-step installer (sets up .env & desktop shortcut)" },
+          cmd: "# Linux / macOS:\nchmod +x kurulum.sh && ./kurulum.sh\n\n# Windows:\nkurulum.bat",
+        },
+        {
+          title: { tr: "3. Masaüstü uygulamasını başlat", en: "3. Launch the Zero desktop app" },
+          cmd: "./ac.sh   # veya Masaüstündeki 'Zero' simgesine çift tıkla",
+        },
+      ],
+      screenshots: [
+        {
+          caption: { tr: "Zero v3.2 Mimari & Komut Akışı Önizlemesi", en: "Zero v3.2 Architecture & Voice Command Preview" },
+          src: "",
+          placeholderCode: "$ ./ac.sh\n[Zero v3.2] API sunucusu hazır: http://127.0.0.1:3876\n[Zero] 'Hoş geldin, Zero hazır! Ne yapmamı istersin?'\n> 'Yeni sekme aç'        -> browser_control(new_tab) [OK]\n> 'İlk Bölümü İzle tıkla' -> click_on_screen(OCR +-2px) [OK]\n> 'Antigravity ekranına geç' -> switch_window(Super+0) [OK]",
+        },
+      ],
+      disclaimer: {
+        tr: "Kullanım için kendi Google AI Studio GEMINI_API_KEY anahtarınızı .env dosyasına eklemeniz gerekir; paket içinde hiçbir kişisel anahtar veya sohbet verisi bulunmaz.",
+        en: "Requires your own Google AI Studio GEMINI_API_KEY in .env; the distributed package contains zero personal keys or user data.",
+      },
+    },
+
     {
       id: "wifiway",
       name: "wifiway",
