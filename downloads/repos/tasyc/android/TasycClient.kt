@@ -33,6 +33,12 @@ class TasycClient(
         .pingInterval(15, TimeUnit.SECONDS)
         .build()
 
+    private val zeroHttpClient = httpClient.newBuilder()
+        .connectTimeout(8, TimeUnit.SECONDS)
+        .readTimeout(95, TimeUnit.SECONDS)
+        .writeTimeout(30, TimeUnit.SECONDS)
+        .build()
+
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
     private val octetMedia = "application/octet-stream".toMediaType()
 
@@ -293,6 +299,19 @@ class TasycClient(
         }
     }
 
+    suspend fun closePhoneDesktop(): Result<String> = withContext(Dispatchers.IO) {
+        runCatching {
+            val req = reqBuilder("/api/v1/phone/close-desktop")
+                .post("{}".toRequestBody(jsonMedia))
+                .build()
+            httpClient.newCall(req).execute().use { resp ->
+                val body = resp.body?.string().orEmpty()
+                if (!resp.isSuccessful) error("HTTP ${resp.code}: $body")
+                JSONObject(body).optString("output", "Pencere kapatıldı")
+            }
+        }
+    }
+
     suspend fun takePhoneScreenshotOnPc(): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             val req = reqBuilder("/api/v1/phone/screenshot")
@@ -319,6 +338,19 @@ class TasycClient(
         }
     }
 
+    suspend fun closeCameraDesktop(): Result<String> = withContext(Dispatchers.IO) {
+        runCatching {
+            val req = reqBuilder("/api/v1/camera/close-desktop")
+                .post("{}".toRequestBody(jsonMedia))
+                .build()
+            httpClient.newCall(req).execute().use { resp ->
+                val body = resp.body?.string().orEmpty()
+                if (!resp.isSuccessful) error("HTTP ${resp.code}: $body")
+                JSONObject(body).optString("output", "PC Kamera kapatıldı")
+            }
+        }
+    }
+
     suspend fun disconnectPhone(): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             val req = reqBuilder("/api/v1/phone/disconnect")
@@ -326,6 +358,275 @@ class TasycClient(
                 .build()
             httpClient.newCall(req).execute().close()
         }
+    }
+
+    // --- Zero AI Voice Assistant Proxy ---
+
+    suspend fun zeroHealth(): Result<ZeroHealthInfo> = withContext(Dispatchers.IO) {
+        runCatching {
+            val req = reqBuilder("/api/v1/zero/health").get().build()
+            zeroHttpClient.newCall(req).execute().use { resp ->
+                val body = resp.body?.string().orEmpty()
+                if (!resp.isSuccessful) error(extractError(body, resp.code))
+                val o = JSONObject(body)
+                ZeroHealthInfo(
+                    ok = o.optBoolean("ok", true),
+                    model = o.optString("model", "Gemini"),
+                    voice = o.optString("voice", "emel"),
+                    projectCount = o.optInt("projectCount", 0),
+                    hasApiKey = o.optBoolean("hasApiKey", false),
+                )
+            }
+        }
+    }
+
+    suspend fun zeroListChats(): Result<List<ZeroChatSummary>> = withContext(Dispatchers.IO) {
+        runCatching {
+            val req = reqBuilder("/api/v1/zero/chats").get().build()
+            zeroHttpClient.newCall(req).execute().use { resp ->
+                val body = resp.body?.string().orEmpty()
+                if (!resp.isSuccessful) error(extractError(body, resp.code))
+                val arr = JSONObject(body).optJSONArray("chats") ?: JSONArray()
+                List(arr.length()) { i ->
+                    val o = arr.getJSONObject(i)
+                    ZeroChatSummary(
+                        id = o.optString("id"),
+                        title = o.optString("title", "Sohbet"),
+                        mode = o.optString("mode", "assistant"),
+                        messageCount = o.optInt("messageCount", 0),
+                        lastMessage = o.optString("lastMessage", ""),
+                    )
+                }
+            }
+        }
+    }
+
+    suspend fun zeroCreateChat(title: String = "Yeni Sohbet", mode: String = "assistant"): Result<ZeroChatSummary> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val payload = JSONObject().put("title", title).put("mode", mode).toString()
+                val req = reqBuilder("/api/v1/zero/chats")
+                    .post(payload.toRequestBody(jsonMedia))
+                    .build()
+                zeroHttpClient.newCall(req).execute().use { resp ->
+                    val body = resp.body?.string().orEmpty()
+                    if (!resp.isSuccessful) error(extractError(body, resp.code))
+                    val c = JSONObject(body).getJSONObject("chat")
+                    ZeroChatSummary(
+                        id = c.optString("id"),
+                        title = c.optString("title", title),
+                        mode = c.optString("mode", mode),
+                        messageCount = 0,
+                        lastMessage = "",
+                    )
+                }
+            }
+        }
+
+    suspend fun zeroGetChatMessages(chatId: String): Result<List<ZeroMessage>> = withContext(Dispatchers.IO) {
+        runCatching {
+            val req = reqBuilder("/api/v1/zero/chats/${encode(chatId)}").get().build()
+            zeroHttpClient.newCall(req).execute().use { resp ->
+                val body = resp.body?.string().orEmpty()
+                if (!resp.isSuccessful) error(extractError(body, resp.code))
+                val chat = JSONObject(body).optJSONObject("chat") ?: JSONObject()
+                val msgs = chat.optJSONArray("messages") ?: JSONArray()
+                List(msgs.length()) { i ->
+                    val m = msgs.getJSONObject(i)
+                    ZeroMessage(
+                        id = m.optString("id", "msg_$i"),
+                        role = m.optString("role", "model"),
+                        text = m.optString("text", ""),
+                    )
+                }
+            }
+        }
+    }
+
+    suspend fun zeroSendCommand(
+        text: String,
+        chatId: String?,
+        mode: String,
+    ): Result<ZeroCommandResult> = withContext(Dispatchers.IO) {
+        runCatching {
+            val payload = JSONObject()
+                .put("text", text)
+                .put("mode", mode)
+            if (!chatId.isNullOrBlank()) payload.put("chatId", chatId)
+            val req = reqBuilder("/api/v1/zero/command")
+                .post(payload.toString().toRequestBody(jsonMedia))
+                .build()
+            zeroHttpClient.newCall(req).execute().use { resp ->
+                val body = resp.body?.string().orEmpty()
+                if (!resp.isSuccessful) error(extractError(body, resp.code))
+                parseZeroCommandResult(JSONObject(body))
+            }
+        }
+    }
+
+    suspend fun zeroSendAudio(
+        audioBase64: String,
+        mimeType: String,
+        chatId: String?,
+        mode: String,
+    ): Result<ZeroCommandResult> = withContext(Dispatchers.IO) {
+        runCatching {
+            val audioObj = JSONObject()
+                .put("data", audioBase64)
+                .put("mimeType", mimeType)
+            val payload = JSONObject()
+                .put("audioData", audioObj)
+                .put("mode", mode)
+            if (!chatId.isNullOrBlank()) payload.put("chatId", chatId)
+            val req = reqBuilder("/api/v1/zero/audio")
+                .post(payload.toString().toRequestBody(jsonMedia))
+                .build()
+            zeroHttpClient.newCall(req).execute().use { resp ->
+                val body = resp.body?.string().orEmpty()
+                if (!resp.isSuccessful) error(extractError(body, resp.code))
+                parseZeroCommandResult(JSONObject(body))
+            }
+        }
+    }
+
+    suspend fun zeroPhoneCommand(
+        text: String,
+        mode: String,
+        phoneContext: JSONObject,
+        history: List<ZeroMessage>,
+    ): Result<ZeroPhoneResult> = withContext(Dispatchers.IO) {
+        runCatching {
+            val histArr = JSONArray().apply {
+                history.takeLast(8).forEach { m ->
+                    put(JSONObject().put("role", m.role).put("text", m.text.take(500)))
+                }
+            }
+            val payload = JSONObject()
+                .put("text", text)
+                .put("mode", mode)
+                .put("phoneContext", phoneContext)
+                .put("history", histArr)
+            val req = reqBuilder("/api/v1/zero/phone/command")
+                .post(payload.toString().toRequestBody(jsonMedia))
+                .build()
+            zeroHttpClient.newCall(req).execute().use { resp ->
+                val body = resp.body?.string().orEmpty()
+                if (!resp.isSuccessful) error(extractError(body, resp.code))
+                parseZeroPhoneResult(JSONObject(body))
+            }
+        }
+    }
+
+    suspend fun zeroPhoneAudio(
+        audioBase64: String,
+        mimeType: String,
+        mode: String,
+        phoneContext: JSONObject,
+        history: List<ZeroMessage>,
+    ): Result<ZeroPhoneResult> = withContext(Dispatchers.IO) {
+        runCatching {
+            val histArr = JSONArray().apply {
+                history.takeLast(8).forEach { m ->
+                    put(JSONObject().put("role", m.role).put("text", m.text.take(500)))
+                }
+            }
+            val payload = JSONObject()
+                .put("audioData", JSONObject().put("data", audioBase64).put("mimeType", mimeType))
+                .put("mode", mode)
+                .put("phoneContext", phoneContext)
+                .put("history", histArr)
+            val req = reqBuilder("/api/v1/zero/phone/audio")
+                .post(payload.toString().toRequestBody(jsonMedia))
+                .build()
+            zeroHttpClient.newCall(req).execute().use { resp ->
+                val body = resp.body?.string().orEmpty()
+                if (!resp.isSuccessful) error(extractError(body, resp.code))
+                parseZeroPhoneResult(JSONObject(body))
+            }
+        }
+    }
+
+    private fun parseZeroPhoneResult(o: JSONObject): ZeroPhoneResult {
+        val arr = o.optJSONArray("phoneActions") ?: JSONArray()
+        val actions = List(arr.length()) { i ->
+            val item = arr.optJSONObject(i) ?: JSONObject()
+            PhoneAgentAction(
+                tool = item.optString("tool", ""),
+                args = item.optJSONObject("args") ?: JSONObject(),
+            )
+        }.filter { it.tool.isNotBlank() }
+        return ZeroPhoneResult(
+            ok = o.optBoolean("ok", true),
+            userTranscript = o.optString("userTranscript", ""),
+            reply = o.optString("reply", ""),
+            silent = o.optBoolean("silent", false),
+            phoneActions = actions,
+            engineUsed = o.optString("engineUsed", ""),
+        )
+    }
+
+    suspend fun zeroSynthesizeTts(text: String, voice: String): Result<ByteArray> = withContext(Dispatchers.IO) {
+        runCatching {
+            val payload = JSONObject()
+                .put("text", text.take(900))
+                .put("voice", voice)
+                .toString()
+            val req = reqBuilder("/api/v1/zero/tts")
+                .post(payload.toRequestBody(jsonMedia))
+                .build()
+            zeroHttpClient.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) {
+                    val body = resp.body?.string().orEmpty()
+                    error(extractError(body, resp.code))
+                }
+                resp.body?.bytes() ?: ByteArray(0)
+            }
+        }
+    }
+
+    private fun extractError(body: String, code: Int): String {
+        return try {
+            val o = JSONObject(body)
+            o.optString("detail").ifBlank { o.optString("error").ifBlank { "HTTP $code" } }
+        } catch (_: Exception) {
+            body.ifBlank { "HTTP $code" }
+        }
+    }
+
+    private fun parseZeroCommandResult(o: JSONObject): ZeroCommandResult {
+        val actionsArr = o.optJSONArray("actions") ?: JSONArray()
+        val actions = List(actionsArr.length()) { i ->
+            val a = actionsArr.optJSONObject(i) ?: JSONObject()
+            val tool = a.optString("tool", a.optString("name", "tool"))
+            val args = a.optJSONObject("args")?.toString() ?: ""
+            ZeroActionBadge(tool = tool, argsSummary = args.take(90))
+        }
+        val cmdsArr = o.optJSONArray("clientCommands") ?: JSONArray()
+        val images = buildList {
+            for (i in 0 until cmdsArr.length()) {
+                val c = cmdsArr.optJSONObject(i) ?: continue
+                if (c.optString("type") == "show_generated_image") {
+                    val dataUrl = c.optString("dataUrl")
+                    if (dataUrl.isNotBlank()) {
+                        add(
+                            ZeroGeneratedImage(
+                                fileName = c.optString("fileName", "zero_resim.png"),
+                                dataUrl = dataUrl,
+                            )
+                        )
+                    }
+                }
+            }
+        }
+        return ZeroCommandResult(
+            ok = o.optBoolean("ok", true),
+            userTranscript = o.optString("userTranscript", ""),
+            reply = o.optString("reply", ""),
+            silent = o.optBoolean("silent", false),
+            actions = actions,
+            generatedImages = images,
+            engineUsed = o.optString("engineUsed", ""),
+        )
     }
 
     // --- WebSockets ---

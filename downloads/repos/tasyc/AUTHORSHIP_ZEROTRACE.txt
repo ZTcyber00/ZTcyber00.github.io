@@ -1,0 +1,17 @@
+﻿====================================================================
+  AUTHORSHIP & COPYRIGHT PROOF — ZEROTRACE
+====================================================================
+Author   : Taha Yasin Aksin (ZeroTrace)
+GitHub   : https://github.com/ZTcyber00
+LinkedIn : https://tr.linkedin.com/in/zerotracee
+Website  : https://ztcyber00.github.io
+Contact  : tahaaksin@gmail.com
+Year     : 2026
+
+Notice:
+This archive is an original work published by Taha Yasin Aksin
+(ZeroTrace / @ZTcyber00). Unauthorized claiming of authorship or
+redistribution without explicit attribution is prohibited.
+Verify archive integrity against CHECKSUMS.sha256 at:
+https://ztcyber00.github.io/downloads/zips/CHECKSUMS.sha256
+====================================================================

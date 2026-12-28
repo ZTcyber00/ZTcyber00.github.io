@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TASYC • Tel Kontrol (PC → Telefon)</title>
+  <style>
+    :root {
+      --bg-main: #080D19;
+      --bg-sec: #0D1627;
+      --bg-card: #111D30;
+      --border: #1B3047;
+      --accent: #16A6D8;
+      --accent-2: #38BDF8;
+      --text-main: #E8EEF7;
+      --text-sec: #8C9BB0;
+      --success: #22C58B;
+      --error: #EF5350;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg-main); color: var(--text-main);
+      font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px;
+    }
+    .shell {
+      max-width: 1280px; margin: 0 auto; padding: 16px 20px 32px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 12px 18px; background: var(--bg-sec); border: 1px solid var(--border); border-radius: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .mark {
+      width: 38px; height: 38px; border-radius: 8px; background: var(--bg-card);
+      border: 1px solid var(--accent); color: var(--accent-2); display: grid; place-items: center; font-weight: 800;
+    }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .phone-stage {
+      position: relative; height: 640px; background: #050912; border: 1px solid var(--border);
+      border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+      user-select: none;
+    }
+    .phone-stage img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: default; }
+    .section { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .sec-title { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--text-sec); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    button {
+      border: 1px solid var(--border); background: var(--bg-sec); color: var(--text-main);
+      padding: 8px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #05101C; }
+    input[type="text"], select {
+      background: var(--bg-sec); color: var(--text-main); border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px 10px; font-size: 13px; width: 100%;
+    }
+    .status-chip {
+      padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--text-sec);
+    }
+    .status-chip.ok { border-color: rgba(34,197,139,0.5); color: var(--success); }
+    #logBox { font-size: 12px; color: var(--accent-2); min-height: 18px; }
+    @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } .phone-stage { height: 480px; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">TS</div>
+        <div>
+          <strong style="font-size:16px;">TASYC TEL KONTROL</strong>
+          <div style="font-size:12px;color:var(--text-sec);">PC → Telefon (Kablolu USB & Kablosuz Wi-Fi)</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="status-chip" id="devStatus">Cihaz Aranıyor...</div>
+        <select id="devSelect" style="width:auto;"></select>
+        <button onclick="refreshDevices()">↻ Yenile</button>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <div class="card">
+        <div class="phone-stage" id="phoneStage">
+          <img id="phoneImg" draggable="false" alt="Telefon ekranı yükleniyor..." />
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:var(--text-sec);display:flex;justify-content:space-between;">
+          <span>Tıkla: Dokun • Sürükle: Kaydır</span>
+          <span id="resLabel">720 x 1600</span>
+        </div>
+      </div>
+
+      <aside class="card">
+        <div class="section">
+          <div class="sec-title">Bağlantı (Kablolu & Kablosuz)</div>
+          <button class="primary" onclick="enableWireless()">Kablosuz ADB'ye Geç (5555)</button>
+          <div class="row">
+            <input type="text" id="wifiIp" placeholder="Telefon IP (örn. 10.193.216.x)" />
+            <button onclick="connectWireless()">Bağlan</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="sec-title">Sistem & Navigasyon Tuşları</div>
+          <div class="grid-3">
+            <button onclick="sendKey('back')">◀ Geri</button>
+            <button onclick="sendKey('home')">⌂ Ana Ekran</button>
+            <button onclick="sendKey('recents')">▢ Son Uyg.</button>
+            <button onclick="sendKey('vol_down')">Ses -</button>
+            <button onclick="sendKey('vol_up')">Ses +</button>
+            <button onclick="sendKey('power')">⏻ Güç</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="sec-title">Telefona Metin Yaz</div>
+          <div class="row">
+            <input type="text" id="remoteText" placeholder="Telefona gönderilecek metin..." onkeydown="if(event.key==='Enter') sendText()" />
+            <button class="primary" onclick="sendText()">Gönder</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="sec-title">PC → Telefon Dosya Gönder</div>
+          <input type="file" id="fileInput" style="font-size:12px;color:var(--text-sec);" />
+          <button onclick="uploadFile()">/sdcard/Download/ Klasörüne Gönder</button>
+        </div>
+
+        <div id="logBox">Hazır</div>
+      </aside>
+    </section>
+  </div>
+
+  <script>
+    const phoneImg = document.getElementById('phoneImg');
+    const devSelect = document.getElementById('devSelect');
+    const devStatus = document.getElementById('devStatus');
+    const logBox = document.getElementById('logBox');
+    let phoneW = 720, phoneH = 1600;
+    let screenWs = null;
+    let downPos = null;
+
+    function currentTarget() {
+      return devSelect.value || null;
+    }
+
+    async function refreshDevices() {
+      try {
+        const res = await fetch('/api/v1/phone/devices');
+        const data = await res.json();
+        const devs = data.devices || [];
+        phoneW = data.screen?.width || 720;
+        phoneH = data.screen?.height || 1600;
+        document.getElementById('resLabel').textContent = `${phoneW} x ${phoneH}`;
+
+        devSelect.innerHTML = devs.map(d => `<option value="${d.serial}">${d.model} (${d.mode.toUpperCase()})</option>`).join('');
+        if (devs.length > 0) {
+          devStatus.textContent = `Bağlı (${devs[0].mode.toUpperCase()})`;
+          devStatus.classList.add('ok');
+          startScreenWs();
+        } else {
+          devStatus.textContent = 'Cihaz Bulunamadı';
+          devStatus.classList.remove('ok');
+        }
+      } catch (e) {
+        logBox.textContent = 'Hata: ' + e.message;
+      }
+    }
+
+    function startScreenWs() {
+      if (screenWs) { screenWs.close(); screenWs = null; }
+      const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+      const t = currentTarget() ? `?target=${encodeURIComponent(currentTarget())}` : '';
+      screenWs = new WebSocket(proto + location.host + '/ws/phone/screen' + t);
+      screenWs.binaryType = 'blob';
+      screenWs.onmessage = (ev) => {
+        const url = URL.createObjectURL(ev.data);
+        const prev = phoneImg.dataset.url;
+        phoneImg.src = url;
+        phoneImg.dataset.url = url;
+        if (prev) URL.revokeObjectURL(prev);
+      };
+    }
+
+    function mapCoords(clientX, clientY) {
+      const rect = phoneImg.getBoundingClientRect();
+      const rx = (clientX - rect.left) / rect.width;
+      const ry = (clientY - rect.top) / rect.height;
+      return {
+        x: Math.max(0, Math.min(phoneW, Math.round(rx * phoneW))),
+        y: Math.max(0, Math.min(phoneH, Math.round(ry * phoneH)))
+      };
+    }
+
+    phoneImg.addEventListener('mousedown', (e) => {
+      downPos = mapCoords(e.clientX, e.clientY);
+    });
+
+    phoneImg.addEventListener('mouseup', async (e) => {
+      if (!downPos) return;
+      const upPos = mapCoords(e.clientX, e.clientY);
+      const dist = Math.hypot(upPos.x - downPos.x, upPos.y - downPos.y);
+      if (dist < 18) {
+        await fetch('/api/v1/phone/tap', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ x: upPos.x, y: upPos.y, target: currentTarget() })
+        });
+      } else {
+        await fetch('/api/v1/phone/swipe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ x1: downPos.x, y1: downPos.y, x2: upPos.x, y2: upPos.y, target: currentTarget() })
+        });
+      }
+      downPos = null;
+    });
+
+    async function sendKey(name) {
+      const t = currentTarget() ? `?target=${encodeURIComponent(currentTarget())}` : '';
+      await fetch(`/api/v1/phone/key/${name}${t}`, { method: 'POST' });
+      logBox.textContent = 'Tuş gönderildi: ' + name;
+    }
+
+    async function sendText() {
+      const el = document.getElementById('remoteText');
+      if (!el.value) return;
+      await fetch('/api/v1/phone/text', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: el.value, target: currentTarget() })
+      });
+      logBox.textContent = 'Metin gönderildi.';
+      el.value = '';
+    }
+
+    async function enableWireless() {
+      logBox.textContent = 'Kablosuz ADB etkinleştiriliyor...';
+      const res = await fetch('/api/v1/phone/wireless/enable', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) { logBox.textContent = data.detail || 'Hata'; return; }
+      document.getElementById('wifiIp').value = data.ip;
+      logBox.textContent = `Kablosuz hazır (${data.ip}:5555): ${data.output}`;
+      refreshDevices();
+    }
+
+    async function connectWireless() {
+      const ip = document.getElementById('wifiIp').value.trim();
+      if (!ip) return;
+      const res = await fetch('/api/v1/phone/wireless/connect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ip })
+      });
+      const data = await res.json();
+      logBox.textContent = data.output || data.detail || 'Tamam';
+      refreshDevices();
+    }
+
+    async function uploadFile() {
+      const input = document.getElementById('fileInput');
+      const file = input.files[0];
+      if (!file) { logBox.textContent = 'Önce bir dosya seçin.'; return; }
+      logBox.textContent = 'Gönderiliyor: ' + file.name;
+      const t = currentTarget() ? `&target=${encodeURIComponent(currentTarget())}` : '';
+      const res = await fetch(`/api/v1/phone/upload?filename=${encodeURIComponent(file.name)}${t}`, {
+        method: 'POST',
+        body: file
+      });
+      const data = await res.json();
+      logBox.textContent = res.ok ? `Kaydedildi: ${data.remote_path}` : (data.detail || 'Hata');
+    }
+
+    refreshDevices();
+  </script>
+</body>
+</html>

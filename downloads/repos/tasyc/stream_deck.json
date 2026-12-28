@@ -1,0 +1,72 @@
+[
+  {
+    "id": "vscode",
+    "label": "VS Code",
+    "kind": "app",
+    "target": "vscode",
+    "category": "Dev"
+  },
+  {
+    "id": "terminal",
+    "label": "Terminal",
+    "kind": "app",
+    "target": "terminal",
+    "category": "Dev"
+  },
+  {
+    "id": "explorer",
+    "label": "Dosya Gezgini",
+    "kind": "app",
+    "target": "explorer",
+    "category": "Sistem"
+  },
+  {
+    "id": "taskmgr",
+    "label": "Görev Yön.",
+    "kind": "app",
+    "target": "taskmgr",
+    "category": "Sistem"
+  },
+  {
+    "id": "win_d",
+    "label": "Masaüstü",
+    "kind": "hotkey",
+    "target": "win_d",
+    "category": "Kısayol"
+  },
+  {
+    "id": "dev_git_status",
+    "label": "Git Status",
+    "kind": "dev_cmd",
+    "target": "git_status",
+    "category": "Dev"
+  },
+  {
+    "id": "dev_adb",
+    "label": "ADB Cihazlar",
+    "kind": "dev_cmd",
+    "target": "adb_devices",
+    "category": "Dev"
+  },
+  {
+    "id": "calc",
+    "label": "Hesap Mak.",
+    "kind": "app",
+    "target": "calc",
+    "category": "Araç"
+  },
+  {
+    "id": "phone_desktop",
+    "label": "Tel Kontrol (PC)",
+    "kind": "app",
+    "target": "phone_desktop",
+    "category": "Telefon"
+  },
+  {
+    "id": "camera_desktop",
+    "label": "PC Kamera",
+    "kind": "app",
+    "target": "camera_desktop",
+    "category": "Kamera"
+  }
+]

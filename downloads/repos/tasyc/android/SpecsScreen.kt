@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Computer
-import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material3.Button
@@ -56,10 +55,7 @@ import kotlinx.coroutines.delay
 import java.util.Locale
 
 @Composable
-fun SpecsScreen(
-    vm: TasycViewModel,
-    onRequestShutdownDialog: () -> Unit,
-) {
+fun SpecsScreen(vm: TasycViewModel) {
     var selectedTarget by remember { mutableIntStateOf(0) } // 0 = PC, 1 = Telefon
     val pcSpecs by vm.pcSpecs.collectAsState()
     val pcError by vm.pcSpecsError.collectAsState()
@@ -145,7 +141,6 @@ fun SpecsScreen(
                     specs = pcSpecs,
                     error = pcError,
                     onRetry = { vm.refreshPcSpecs(true) },
-                    onShutdown = onRequestShutdownDialog,
                 )
             } else {
                 PhoneSpecsContent(specs = phoneSpecs)
@@ -161,7 +156,6 @@ private fun PcSpecsContent(
     specs: PcFullSpecs?,
     error: String?,
     onRetry: () -> Unit,
-    onShutdown: () -> Unit,
 ) {
     if (specs == null) {
         SectionCard(title = "PC Bağlantısı Bekleniyor") {
@@ -219,17 +213,6 @@ private fun PcSpecsContent(
                 percent = (mainPart?.percent ?: 0.0).toFloat(),
                 modifier = Modifier.weight(1f),
             )
-        }
-
-        Button(
-            onClick = onShutdown,
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = TasycColors.Danger, contentColor = Color.White),
-            shape = RoundedCornerShape(8.dp),
-        ) {
-            Icon(Icons.Default.PowerSettingsNew, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(modifier = Modifier.size(8.dp))
-            Text("Bilgisayarı Tamamen Kapat", fontWeight = FontWeight.Bold)
         }
     }
 

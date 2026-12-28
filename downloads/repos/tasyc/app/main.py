@@ -50,6 +50,7 @@ from app.phone_routes import handle_phone_screen_ws, router as phone_router
 from app.screen_stream import capture_screen_jpeg
 from app.telemetry import collect_full_system_info, collect_system_telemetry
 from app.transfer_routes import router as transfer_router
+from app.zero_routes import router as zero_router
 
 PAIRING_TOKEN = get_or_create_pairing_token()
 _active_telemetry_id = 0
@@ -154,6 +155,7 @@ def require_token(
 
 
 app.include_router(transfer_router, dependencies=[Depends(require_token)])
+app.include_router(zero_router, dependencies=[Depends(require_token)])
 
 
 @app.get("/health")
@@ -185,6 +187,15 @@ def phone_launch_desktop(payload: PhoneDesktopLaunchRequest) -> dict[str, str]:
     return {"status": "ok", "output": msg}
 
 
+@app.post("/api/v1/phone/close-desktop", dependencies=[Depends(require_token)])
+def phone_close_desktop() -> dict[str, str]:
+    stopped = terminate_phone_desktop()
+    return {
+        "status": "ok",
+        "output": "Tel Kontrol penceresi kapatıldı." if stopped else "Açık Tel Kontrol penceresi bulunamadı.",
+    }
+
+
 @app.post("/api/v1/phone/screenshot", dependencies=[Depends(require_token)])
 async def phone_screenshot_to_pc() -> dict[str, str]:
     try:
@@ -210,6 +221,15 @@ def phone_open_captures() -> dict[str, str]:
 def camera_launch_desktop() -> dict[str, str]:
     msg = launch_camera_desktop()
     return {"status": "ok", "output": msg}
+
+
+@app.post("/api/v1/camera/close-desktop", dependencies=[Depends(require_token)])
+def camera_close_desktop() -> dict[str, str]:
+    stopped = terminate_camera_desktop()
+    return {
+        "status": "ok",
+        "output": "PC Kamera penceresi kapatıldı." if stopped else "Açık PC Kamera penceresi bulunamadı.",
+    }
 
 
 @app.post("/api/v1/phone/disconnect", dependencies=[Depends(require_token)])

@@ -3,13 +3,18 @@ package com.tasyc.app.ui
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.ImageFormat
 import android.graphics.Rect
 import android.graphics.YuvImage
 import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import android.provider.OpenableColumns
+import java.io.File
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
@@ -31,6 +36,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cameraswitch
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.PhoneAndroid
@@ -175,12 +181,22 @@ fun BridgeScreen(vm: TasycViewModel) {
                     Text(if (useFrontCamera) "Ön" else "Arka", fontSize = 12.sp)
                 }
             }
-            OutlinedButton(
-                onClick = { vm.launchCameraDesktop() },
-                modifier = Modifier.fillMaxWidth(),
-                border = BorderStroke(1.dp, TasycColors.Border),
-            ) {
-                Text("PC'de Kamera Penceresini Aç")
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = { vm.launchCameraDesktop() },
+                    modifier = Modifier.weight(1f),
+                    border = BorderStroke(1.dp, TasycColors.Border),
+                ) {
+                    Text("PC Penceresini Aç", fontSize = 12.sp)
+                }
+                OutlinedButton(
+                    onClick = { vm.closeCameraDesktop() },
+                    border = BorderStroke(1.dp, TasycColors.Danger),
+                ) {
+                    Icon(Icons.Default.Close, contentDescription = null, tint = TasycColors.Danger, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.size(4.dp))
+                    Text("Kapat", color = TasycColors.Danger, fontSize = 12.sp)
+                }
             }
         }
 
@@ -193,14 +209,24 @@ fun BridgeScreen(vm: TasycViewModel) {
                 Checkbox(checked = recordVideo, onCheckedChange = { recordVideo = it })
                 Text("MP4 video kaydı al", color = TasycColors.TextMain, fontSize = 13.sp)
             }
-            Button(
-                onClick = { vm.launchPhoneDesktop(turnScreenOff, recordVideo) },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = TasycColors.Accent, contentColor = Color(0xFF05101C)),
-            ) {
-                Icon(Icons.Default.PhoneAndroid, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.size(6.dp))
-                Text("PC'de Tel Kontrol Penceresini Başlat", fontWeight = FontWeight.Bold)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = { vm.launchPhoneDesktop(turnScreenOff, recordVideo) },
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(containerColor = TasycColors.Accent, contentColor = Color(0xFF05101C)),
+                ) {
+                    Icon(Icons.Default.PhoneAndroid, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.size(6.dp))
+                    Text("Pencereyi Başlat", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                }
+                Button(
+                    onClick = { vm.closePhoneDesktop() },
+                    colors = ButtonDefaults.buttonColors(containerColor = TasycColors.Danger, contentColor = Color.White),
+                ) {
+                    Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.size(4.dp))
+                    Text("Kapat", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                }
             }
             OutlinedButton(
                 onClick = { vm.takePhoneScreenshot() },
@@ -321,10 +347,11 @@ fun TransferAndSettingsScreen(vm: TasycViewModel) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = {
-                        vm.pullClipboard()
-                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        if (clipDraft.isNotBlank()) {
-                            cm.setPrimaryClip(ClipData.newPlainText("Tasyc", clipDraft))
+                        vm.pullClipboard { fetched ->
+                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            if (fetched.isNotBlank()) {
+                                cm.setPrimaryClip(ClipData.newPlainText("Tasyc", fetched))
+                            }
                         }
                     },
                     modifier = Modifier.weight(1f),
@@ -357,7 +384,28 @@ fun TransferAndSettingsScreen(vm: TasycViewModel) {
             }
             files.take(12).forEach { f ->
                 val kb = f.size / 1024
-                SpecRow(f.name, if (kb > 1024) "${kb / 1024} MB" else "$kb KB")
+                val sizeLabel = if (kb > 1024) "${kb / 1024} MB" else "$kb KB"
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(f.name, color = TasycColors.TextMain, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Text(sizeLabel, color = TasycColors.TextSec, fontSize = 11.sp)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            vm.downloadFileFromPc(f.name) { bytes ->
+                                val saved = saveToDownloads(context, f.name, bytes)
+                                vm.showMessage(if (saved) "İndirildi: Downloads/Tasyc/${f.name}" else "Dosya kaydedilemedi")
+                            }
+                        },
+                        border = BorderStroke(1.dp, TasycColors.Accent),
+                    ) {
+                        Text("İndir", fontSize = 11.sp, color = TasycColors.AccentLight)
+                    }
+                }
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
@@ -369,6 +417,27 @@ private fun queryFileName(context: Context, uri: Uri): String? {
         if (c.moveToFirst()) return c.getString(0)
     }
     return uri.lastPathSegment
+}
+
+private fun saveToDownloads(context: Context, filename: String, bytes: ByteArray): Boolean {
+    return try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, filename)
+                put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Tasyc")
+            }
+            val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return false
+            context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: return false
+            true
+        } else {
+            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Tasyc")
+            dir.mkdirs()
+            File(dir, filename).writeBytes(bytes)
+            true
+        }
+    } catch (_: Exception) {
+        false
+    }
 }
 
 private fun yuvToJpeg(image: ImageProxy, quality: Int): ByteArray? {
